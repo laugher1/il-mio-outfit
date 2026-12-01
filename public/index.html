@@ -130,16 +130,31 @@ button.b:disabled,label.b.off{opacity:.55;cursor:wait}
 .capo[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600}
 .arm-scelti figure.fisso{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 button.link-b{font:inherit;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer}
+.guida{margin-bottom:24px}.guida summary{cursor:pointer;font-family:"DM Serif Display",Georgia,serif;font-size:24px;min-height:44px;display:flex;align-items:center}
+.guida ol{margin:10px 0 0;padding-left:22px}.guida li{margin-bottom:8px}.guida li b{font-weight:600}.guida .hint{margin-top:4px}
+.photo button.ai{border-color:var(--plum);background:var(--plum);color:#fff}.photo button.ai:disabled{opacity:.55;cursor:not-allowed}
+.ai-n{font-size:13px;color:var(--soft);text-align:center;margin:6px 0 0}
 button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
 <h1>Il tuo outfit, su misura</h1>
-<p>Inserisci età, altezza, peso, capelli, occhi, stagione, i tuoi colori preferiti e i capi che ami: compare il look più adatto, in foto o sul manichino, con i consigli per indossarlo al meglio.</p>
+<p>Inserisci età, altezza, peso, capelli, occhi, stagione, i tuoi colori preferiti e i capi che ami: compare subito il look più adatto sul manichino, con i consigli per indossarlo al meglio. Se vuoi, l'AI ne crea anche una foto (fino a 3 al giorno).</p>
 </div></header>
 
 <main class="band"><div class="wrap">
+<details class="card guida" id="guida">
+<summary>Come si usa</summary>
+<ol>
+<li><b>Compila il modulo</b>: età, altezza, peso, capelli, occhi, stagione, occasione e sesso. Il look cambia subito sul manichino e in fondo trovi i consigli su vestibilità, proporzioni e colori.</li>
+<li><b>Scegli i tuoi colori</b> (fino a 5; ogni proposta ne usa 3) e tocca i <b>capi che ti piacciono</b>: entrano nel look quando sono adatti a stagione e occasione.</li>
+<li>Tocca <b>«Altra proposta»</b> per vedere altre combinazioni. Sotto ogni capo ci sono i pulsanti per cercarlo nei negozi; i tuoi <b>marchi preferiti</b> (fino a 5) compaiono per primi.</li>
+<li>Tocca <b>«✨ Crea la foto con l'AI»</b> per vedere il look indossato da una persona simile a te (circa 20 secondi). <b>Puoi creare al massimo 3 foto al giorno</b>, contando anche quelle del tuo armadio: crea la foto quando il look ti convince. Con «Carica la tua foto» puoi invece mettere una tua foto al posto del manichino: resta solo sul tuo telefono.</li>
+<li>In fondo c'è <b>Il mio armadio</b>: fotografa i tuoi capi uno alla volta (steso o appeso, senza persone) e l'AI li riconosce. Poi «Suggerisci un abbinamento» compone un look con i tuoi capi, oppure «Parti dai capi che scelgo io» completa l'outfit intorno ai capi che tocchi.</li>
+</ol>
+<p class="hint">Non serve registrarsi: preferenze e armadio sono legati a questo telefono e a questo browser. Se cancelli i dati del browser o cambi telefono, l'armadio non si ritrova.</p>
+</details>
 <div class="grid">
 <form class="card" id="f" novalidate>
 <div class="row nums">
@@ -160,7 +175,7 @@ button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)
 <div class="seg" role="radiogroup" aria-labelledby="l-g" id="gen"></div></div>
 <div class="row" style="margin-bottom:0"><span class="f" id="l-c">Colori preferiti</span>
 <div class="chips" id="chips" aria-labelledby="l-c"></div>
-<p class="hint" id="chint">Scegline fino a 5. Ogni look ne usa 3: tocca «altro look» per vedere le altre combinazioni.</p></div>
+<p class="hint" id="chint">Scegline fino a 5. Ogni look ne usa 3: tocca «Altra proposta» per vedere le altre combinazioni.</p></div>
 <div class="row" style="margin:18px 0 0"><span class="f" id="l-t">Capi che ti piacciono</span>
 <div class="chips" id="likes" aria-labelledby="l-t"></div>
 <p class="hint" id="lhint"></p></div>
@@ -174,7 +189,8 @@ button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)
 <section class="card result" aria-live="polite">
 <div class="look">
 <div><div class="fig" id="fig"><svg id="svg" viewBox="0 0 200 420" role="img" aria-label="Manichino con l'outfit suggerito"></svg><img id="ph" alt="La tua foto" hidden><div class="dots" id="dots" hidden></div></div>
-<div class="photo"><label>Carica la tua foto<input type="file" id="file" accept="image/*"></label><button type="button" id="rm" hidden>Rimuovi la mia foto</button></div>
+<div class="photo"><button type="button" class="ai" id="aiB" hidden>✨ Crea la foto con l'AI</button><label>Carica la tua foto<input type="file" id="file" accept="image/*"></label><button type="button" id="rm" hidden>Rimuovi la mia foto</button></div>
+<p class="ai-n" id="aiN" hidden></p>
 <p class="credit" id="credit" hidden></p></div>
 <div>
 <h2 id="title"></h2>
@@ -381,7 +397,7 @@ let last=null;
 function render(){
  const bad=[["age",5,100,"L'età"],["h",100,220,"L'altezza"],["w",25,250,"Il peso"]].filter(([k,a,b])=>!(st[k]>=a&&st[k]<=b));
  $("warn").hidden=!bad.length;$("warn").textContent=bad.length?bad.map(x=>`${x[3]} va tra ${x[1]} e ${x[2]}`).join("; ")+". Uso il valore più vicino.":"";
- $("chint").textContent=st.fav.length?"Scegline fino a 5. Ogni look ne usa 3: tocca «altro look» per vedere le altre combinazioni.":"Nessun colore scelto: uso una palette di stagione. Scegline fino a 5.";
+ $("chint").textContent=st.fav.length?"Scegline fino a 5. Ogni look ne usa 3: tocca «Altra proposta» per vedere le altre combinazioni.":"Nessun colore scelto: uso una palette di stagione. Scegline fino a 5.";
  const p=plan();last=p;
  $("svg").innerHTML=figure(p);
  const sn=SEASONS.find(x=>x[0]===st.season)[1],on=OCCS.find(x=>x[0]===st.occ)[1];
@@ -401,22 +417,32 @@ function render(){
  store.set("outfit-v1",st);
  if(typeof queueAI==="function")queueAI();
 }
-let aiOff=!location.protocol.startsWith("http"),aiTimer=0,aiReq=0,userPhoto="";const aiCache={};
-function showPhoto(url,credit){$("credit").hidden=!credit;$("credit").innerHTML=credit||"";const on=!!url;$("ph").hidden=!on;$("dots").hidden=!on;$("svg").style.display=on?"none":"";$("rm").hidden=!userPhoto;if(on)$("ph").src=url;else $("ph").removeAttribute("src")}
+let aiOff=!location.protocol.startsWith("http"),aiReq=0,aiBusy=false,userPhoto="";const aiCache={};
+// Foto AI: al massimo 3 al giorno per persona. Il conto vero lo tiene il server; qui se ne conserva una copia per mostrarlo.
+const AI_MAX=3,oggi=()=>new Date().toLocaleDateString("sv",{timeZone:"Europe/Rome"});
+const aiConto={get(){const v=store.get("outfit-ai");return v&&v.g===oggi()&&Number.isInteger(v.r)?v.r:AI_MAX},set(r){store.set("outfit-ai",{g:oggi(),r:Math.max(0,Math.min(AI_MAX,r))});aiStato()}};
+function aiStato(){const r=aiConto.get();$("aiB").hidden=aiOff||!!userPhoto;$("aiN").hidden=aiOff||!!userPhoto;
+ $("aiB").disabled=aiBusy||!r;
+ $("aiN").textContent=r?`Puoi creare ancora ${r===1?"1 foto":r+" foto"} con l'AI oggi (massimo ${AI_MAX} al giorno, anche dall'armadio).`:`Hai usato le ${AI_MAX} foto con l'AI di oggi: domani ne avrai altre ${AI_MAX}.`}
+// Chiede una foto al server e aggiorna il conto; usata anche dall'armadio (armadio.js)
+async function chiediFoto(body){const r=await fetch("api/outfit-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(r.status===404){aiOff=true;aiStato();throw new Error("Foto con l'AI non attiva su questo sito.")}
+ const d=await r.json().catch(()=>({}));if(Number.isInteger(d.restanti))aiConto.set(d.restanti);
+ if(!r.ok||!d.image)throw new Error(d.error||"Foto non disponibile, riprova.");return d.image}
+function showPhoto(url,credit){$("credit").hidden=!credit;$("credit").innerHTML=credit||"";const on=!!url;$("ph").hidden=!on;$("dots").hidden=!on;$("svg").style.display=on?"none":"";$("rm").hidden=!userPhoto;if(on)$("ph").src=url;else $("ph").removeAttribute("src");aiStato()}
 $("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.82);userPhoto=u;clearTimeout(aiTimer);aiReq++;showPhoto(u);try{localStorage.setItem("outfit-photo",u)}catch(err){}};im.src=r.result};r.readAsDataURL(f);e.target.value=""});
+ r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.82);userPhoto=u;aiReq++;showPhoto(u);try{localStorage.setItem("outfit-photo",u)}catch(err){}};im.src=r.result};r.readAsDataURL(f);e.target.value=""});
 $("rm").addEventListener("click",()=>{userPhoto="";showPhoto("");queueAI();try{localStorage.removeItem("outfit-photo")}catch(err){}});
 try{const u=localStorage.getItem("outfit-photo");if(u){userPhoto=u;showPhoto(u)}}catch(err){}
 function aiPayload(){const p=last;return {gen:st.gen,season:st.season,occ:st.occ,hair:st.hair,eyes:st.eyes,age:p.age,build:p.build,pieces:p.rows.map(r=>({kind:r[0],name:r[1],color:r[2][0]}))}}
-function queueAI(){if(aiOff||userPhoto)return;clearTimeout(aiTimer);aiTimer=setTimeout(genAI,1200)}
-async function genAI(){if(aiOff||userPhoto)return;const body=aiPayload(),k=JSON.stringify(body),id=++aiReq;
+// A ogni cambio del modulo: se la foto di questo look è già stata creata la si rimostra, altrimenti torna il manichino
+function queueAI(){if(userPhoto)return;aiReq++;const k=JSON.stringify(aiPayload());showPhoto(aiCache[k]||"",aiCache[k]?"Immagine creata con l'intelligenza artificiale":"")}
+async function genAI(){if(aiOff||userPhoto||aiBusy||!aiConto.get())return;const body=aiPayload(),k=JSON.stringify(body),id=++aiReq;
  if(aiCache[k]){showPhoto(aiCache[k],"Immagine creata con l'intelligenza artificiale");return}
- showPhoto("");$("credit").hidden=false;$("credit").textContent="Sto creando la foto dell'outfit… (circa 20 secondi)";
- try{const r=await fetch("api/outfit-image",{method:"POST",headers:{"Content-Type":"application/json"},body:k});
-  if(r.status===404){aiOff=true;$("credit").hidden=true;return}
-  const d=await r.json().catch(()=>({}));if(!r.ok||!d.image)throw new Error(d.error||"Foto non disponibile, riprova.");
-  aiCache[k]=d.image;if(id===aiReq&&!userPhoto)showPhoto(d.image,"Immagine creata con l'intelligenza artificiale");
- }catch(err){if(id===aiReq){showPhoto("");$("credit").hidden=false;$("credit").textContent="Non sono riuscito a creare la foto: "+(err.message||"errore di rete")+" Resta il manichino."}}}
+ aiBusy=true;showPhoto("");$("credit").hidden=false;$("credit").textContent="Sto creando la foto dell'outfit… (circa 20 secondi)";
+ try{const img=await chiediFoto(body);aiCache[k]=img;aiBusy=false;if(id===aiReq&&!userPhoto)showPhoto(img,"Immagine creata con l'intelligenza artificiale");else aiStato()
+ }catch(err){aiBusy=false;if(id===aiReq){showPhoto("");$("credit").hidden=false;$("credit").textContent="Non sono riuscito a creare la foto: "+(err.message||"errore di rete")+" Resta il manichino."}else aiStato()}}
+$("aiB").addEventListener("click",genAI);
 $("next").addEventListener("click",()=>{st.seed++;render()});
 $("copy").addEventListener("click",async()=>{const t=$("title").textContent+"\n"+last.rows.map(([k,n,c])=>`${k}: ${n} (${c[0].toLowerCase()})`).join("\n");
  try{await navigator.clipboard.writeText(t);$("copy").textContent="Copiato!"}catch(e){$("copy").textContent="Copia non riuscita"}setTimeout(()=>$("copy").textContent="Copia l'outfit",1800)});
@@ -438,11 +464,12 @@ if(codice){personal(store.get("outfit-pers"));
  fetch(SB+"/rest/v1/rpc/outfit_preferiti",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_codice:codice})})
   .then(r=>r.ok?r.json():null).then(pr=>{if(pr){store.set("outfit-pers",pr);personal(pr)}}).catch(()=>{})}
 chips();likes();marchi();render();
+if(!store.get("outfit-guida-vista")){$("guida").open=true;store.set("outfit-guida-vista",1)}
 // Quello che serve all'armadio personale (armadio.js)
-window.OUTFIT={get st(){return st},get last(){return last},COLORS,HEX,SEASONS,OCCS,codice,SB,SBK,hesc,shopLinks};
+window.OUTFIT={get st(){return st},get last(){return last},COLORS,HEX,SEASONS,OCCS,codice,SB,SBK,hesc,shopLinks,chiediFoto,aiRestanti:()=>aiOff?0:aiConto.get(),AI_MAX};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 }
 </script>
-<script src="armadio.js?v=3"></script>
+<script src="armadio.js?v=4"></script>
 </body>
 </html>

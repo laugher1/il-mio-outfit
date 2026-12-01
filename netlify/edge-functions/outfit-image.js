@@ -9,9 +9,25 @@ const WHO = { donna: "woman", uomo: "man" };
 const HAIR = { castani: "brown", neri: "black", biondi: "blonde", rossi: "red", grigi: "grey" };
 const EYES = { castani: "brown", neri: "dark brown", nocciola: "hazel", verdi: "green", azzurri: "blue", grigi: "grey" };
 const BUILD = { slim: "slim", mid: "average", soft: "plus-size" };
+// Limite: 3 foto AI al giorno per persona (contate sul server, nel database Supabase, per indirizzo di rete)
+const LIMITE = 3;
+const SB = "https://gzmzjymumzqufdnsicrx.supabase.co", SBK = "sb_publishable_pHhc4BJIUL9_4RG38sMDMw_Rp6AJ8bP";
+async function impronta(ip) {
+  const sale = Netlify.env.get("OUTFIT_SALE") || "il-tuo-outfit";
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sale + "|" + ip));
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function usa(chiave, prendi) {
+  const r = await fetch(`${SB}/rest/v1/rpc/outfit_ai_usa`, {
+    method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_chiave: chiave, p_usa: prendi }),
+  });
+  if (!r.ok) throw new Error("conteggio non disponibile");
+  return Number(await r.json());
+}
 const clean = (t) => String(t ?? "").normalize("NFC").replace(/[^\p{L}\p{N} ,'-]/gu, "").slice(0, 60).trim();
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Metodo non consentito." }, 405);
   const origin = req.headers.get("origin");
   if (origin && new URL(origin).host !== new URL(req.url).host) return json({ error: "Origine non consentita." }, 403);
@@ -36,6 +52,12 @@ export default async (req) => {
     ? `Photorealistic flat lay photo of a ${look}, the clothes neatly laid out on a light neutral background, no people: ${list}. Garment names are in Italian, colours in brackets. Soft natural light, no text, no logos.`
     : `Photorealistic full-body fashion catalog photo of a ${age}-year-old ${WHO[b.gen] || "person"} with a ${BUILD[b.build] || "average"} build${HAIR[b.hair] ? `, ${HAIR[b.hair]} hair` : ""}${EYES[b.eyes] ? ` and ${EYES[b.eyes]} eyes` : ""}, standing naturally, wearing exactly this outfit: ${list}. Garment names are in Italian, colours in brackets. ${look}. Whole outfit visible from head to shoes, plain light studio background, soft natural light, tasteful, no text, no logos.`;
 
+  // Prima di spendere: si prenota una delle 3 foto di oggi (se il conteggio non risponde, la foto non si crea)
+  const chiave = await impronta(context?.ip || req.headers.get("x-nf-client-connection-ip") || "sconosciuto");
+  let restanti;
+  try { restanti = await usa(chiave, true); } catch { return json({ error: "Servizio momentaneamente non disponibile, riprova tra poco." }, 503); }
+  if (restanti < 0) return json({ error: `Hai già creato le ${LIMITE} foto con l'AI di oggi. Domani potrai crearne altre ${LIMITE}; intanto il manichino mostra il look.`, restanti: 0, finite: true }, 429);
+
   const model = Netlify.env.get("OPENAI_IMAGE_MODEL") || "gpt-image-2";
   const full = { model, prompt, n: 1, size: Netlify.env.get("OPENAI_IMAGE_SIZE") || "1024x1536",
     quality: Netlify.env.get("OPENAI_IMAGE_QUALITY") || "low", output_format: "jpeg", output_compression: 80 };
@@ -58,10 +80,12 @@ export default async (req) => {
         const d = await r.json().catch(() => ({}));
         const it = d?.data?.[0];
         const image = it?.b64_json ? `data:image/${jpeg ? "jpeg" : "png"};base64,${it.b64_json}` : it?.url;
-        out = r.ok && image ? { image } : { error: d?.error?.message || "Il servizio di immagini ha risposto con un errore." };
+        out = r.ok && image ? { image, restanti } : { error: d?.error?.message || "Il servizio di immagini ha risposto con un errore." };
       } catch {
         out = { error: "Servizio di immagini non raggiungibile." };
       }
+      // Foto non riuscita: non conta
+      if (!out.image) { try { out.restanti = await usa(chiave, false); } catch {} }
       clearInterval(beat);
       ctrl.enqueue(enc.encode(JSON.stringify(out)));
       ctrl.close();

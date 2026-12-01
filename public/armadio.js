@@ -77,7 +77,7 @@ function riduci(file) {
 function scheletro() {
   box.innerHTML = `
   <div class="arm-head"><h2 id="arm-t">Il mio armadio</h2><span class="arm-n" id="arm-n"></span></div>
-  <p class="sub">Fotografa un capo alla volta, steso o appeso su uno sfondo semplice e senza persone: l'AI lo riconosce e lo aggiunge. Puoi sceglierne anche più di uno insieme dalla galleria.</p>
+  <p class="sub">Fotografa un capo alla volta, steso o appeso su uno sfondo semplice e senza persone: l'AI lo riconosce e lo aggiunge (puoi correggere la scheda toccando il capo). Dalla galleria puoi sceglierne più di uno insieme. Poi tocca «Suggerisci un abbinamento», oppure «Parti dai capi che scelgo io» per costruire il look intorno ai capi che preferisci. Riconoscere i capi e abbinarli non conta nelle ${O.AI_MAX} foto AI al giorno: contano solo le foto create con «✨ Crea la foto con l'AI».</p>
   <div class="acts">
     <label class="b" id="arm-cam-l">📷 Fotografa un capo<input type="file" id="arm-cam" accept="image/*" capture="environment"></label>
     <label class="b ghost" id="arm-add-l">+ Dalla galleria<input type="file" id="arm-file" accept="image/*" multiple></label>
@@ -313,7 +313,7 @@ async function abbina() {
     ${r.locale ? `<p class="hint">Abbinamento automatico semplice (${esc(r.avviso || "AI non disponibile")}).</p>` : ""}
     <div class="acts">
       <button type="button" class="b" data-altro>Un'altra proposta</button>
-      <button type="button" class="b ghost" data-foto>Crea la foto con questo outfit</button>
+      <button type="button" class="b ghost" data-foto>✨ Crea la foto con l'AI</button>
       <button type="button" class="b ghost" data-copia>Copia</button>
     </div>
     <div data-ai-foto></div></div>`;
@@ -332,16 +332,14 @@ async function abbina() {
 // Foto dell'outfit creata dall'AI con i capi del proprio armadio (usa la funzione già esistente /api/outfit-image)
 async function fotoOutfit(scelti, dove, btn) {
   const s = O.st, p = O.last || {};
+  if (!O.aiRestanti()) { dove.innerHTML = `<p class="arm-stato err">Hai usato le ${O.AI_MAX} foto con l'AI di oggi: domani potrai crearne altre ${O.AI_MAX}.</p>`; return; }
   btn.disabled = true; dove.innerHTML = `<p class="arm-stato">Sto creando la foto dell'outfit… (circa 20 secondi)</p>`;
   try {
-    const r = await fetch("api/outfit-image", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ gen: s.gen, season: s.season, occ: s.occ, hair: s.hair, eyes: s.eyes, age: p.age || s.age, build: p.build || "mid",
-        pieces: scelti.slice(0, 5).map((c) => ({ kind: NOME_TIPO[c.tipo], name: c.nome, color: c.colore })) }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.image) throw new Error(d.error || "Foto non disponibile, riprova.");
-    const ok = /^data:image\/(jpeg|png);base64,|^https:\/\//.test(d.image);
-    dove.innerHTML = ok ? `<img class="arm-foto-ai" alt="Foto creata con l'intelligenza artificiale con l'outfit del tuo armadio"><p class="credit">Immagine creata con l'intelligenza artificiale: i capi sono simili ai tuoi, non identici.</p>` : "";
-    if (ok) dove.querySelector("img").src = d.image;
+    const img = await O.chiediFoto({ gen: s.gen, season: s.season, occ: s.occ, hair: s.hair, eyes: s.eyes, age: p.age || s.age, build: p.build || "mid",
+      pieces: scelti.slice(0, 5).map((c) => ({ kind: NOME_TIPO[c.tipo], name: c.nome, color: c.colore })) });
+    const ok = /^data:image\/(jpeg|png);base64,|^https:\/\//.test(img), r = O.aiRestanti();
+    dove.innerHTML = ok ? `<img class="arm-foto-ai" alt="Foto creata con l'intelligenza artificiale con l'outfit del tuo armadio"><p class="credit">Immagine creata con l'intelligenza artificiale: i capi sono simili ai tuoi, non identici. ${r ? `Ti ${r === 1 ? "resta 1 foto" : `restano ${r} foto`} oggi.` : "Per oggi le foto sono finite."}</p>` : "";
+    if (ok) dove.querySelector("img").src = img;
   } catch (err) { dove.innerHTML = `<p class="arm-stato err">Non sono riuscito a creare la foto: ${esc(err.message)}</p>`; }
   btn.disabled = false;
 }
