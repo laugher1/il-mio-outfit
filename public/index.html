@@ -80,7 +80,7 @@ a.b{display:inline-flex;align-items:center;text-decoration:none}
 .more{margin:14px 0 0;font-size:14px}.more a{color:var(--ink);font-weight:500;text-underline-offset:3px}.more a:hover{color:var(--accent)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 button.b{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--plum);background:var(--plum);color:#fff;cursor:pointer}
-button.b.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.b.ghost,label.b.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .palette{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:16px;border:1px solid var(--line)}
 .palette span{flex:1}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:24px}
@@ -443,6 +443,6 @@ window.OUTFIT={get st(){return st},get last(){return last},COLORS,HEX,SEASONS,OC
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 }
 </script>
-<script src="armadio.js?v=2"></script>
+<script src="armadio.js?v=3"></script>
 </body>
 </html>
