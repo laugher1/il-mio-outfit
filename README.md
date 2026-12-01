@@ -47,3 +47,7 @@ Facoltative: `OPENAI_IMAGE_MODEL` (predefinito `gpt-image-2`), `OPENAI_IMAGE_SIZ
 Dalla cartella del progetto:
 
     netlify deploy --prod
+
+## Statistiche anonime
+
+`public/conta.js` conta in forma anonima i clic su ogni tasto, i colori scelti e i vestiti usati (quelli di un outfit copiato, trasformato in foto AI o cercato in un negozio, anche dall'armadio). Non registra nulla della persona: ogni 4 secondi manda a Supabase (funzione `outfit_conta`) solo "tipo, valore", che finiscono sommati per giorno nella tabella `outfit_conteggi`. La tabella non è leggibile dal sito: si consulta dal pannello statistiche.
