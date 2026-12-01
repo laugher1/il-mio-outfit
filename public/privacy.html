@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informativa sulla privacy – Il tuo outfit</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --viola: #3A1F3D; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #222; background: #faf8fb; }
+  header { background: var(--viola); color: #fff; padding: 24px 20px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .95rem; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 20px 48px; }
+  h2 { color: var(--viola); font-size: 1.15rem; margin-top: 32px; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #e3dce6; }
+  th { background: #f0eaf2; }
+  a { color: var(--viola); }
+  .nota { background: #f0eaf2; border-radius: 8px; padding: 12px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Informativa sulla privacy</h1>
+  <p>App e sito «Il tuo outfit» · ultimo aggiornamento: 1 dicembre 2026</p>
+</header>
+<main>
+
+<p class="nota">In breve: non serve registrarsi, non chiediamo nome, email o telefono e non mostriamo pubblicità. Le foto dei vestiti del tuo armadio vengono salvate per farti ritrovare l'armadio e analizzate dall'intelligenza artificiale. La tua foto personale (quella che metti al posto del manichino) resta solo sul tuo telefono.</p>
+
+<h2>1. Chi è il titolare</h2>
+<p>Il titolare del trattamento è Vincenzo Serino, sviluppatore di «Il tuo outfit». Per qualsiasi domanda o richiesta sui tuoi dati scrivi a <a href="mailto:laugher0111@gmail.com">laugher0111@gmail.com</a>.</p>
+
+<h2>2. Quali dati trattiamo e perché</h2>
+<table>
+  <tr><th>Dato</th><th>A cosa serve</th><th>Dove finisce</th></tr>
+  <tr>
+    <td>Le scelte del modulo (età, altezza, peso, sesso, corporatura, capelli, occhi, stagione, occasione, colori, marchi preferiti)</td>
+    <td>Calcolare l'outfit suggerito. Solo se tocchi «Crea la foto con l'AI», età, sesso, corporatura, capelli e occhi servono a descrivere la persona della foto.</td>
+    <td>Restano sul tuo telefono. Per la foto AI vengono inviati a OpenAI come testo, senza nome né altri dati che ti identifichino, e non vengono salvati da noi.</td>
+  </tr>
+  <tr>
+    <td>Foto dei capi del tuo armadio, con tipo, nome, colore, stagioni e occasioni</td>
+    <td>Riconoscere i capi, salvarli nel tuo armadio e proporti abbinamenti</td>
+    <td>Salvate nel nostro database (Supabase) e inviate a OpenAI per il riconoscimento e gli abbinamenti</td>
+  </tr>
+  <tr>
+    <td>Codice anonimo dell'armadio</td>
+    <td>Collegare a te il tuo armadio senza registrazione</td>
+    <td>Sul tuo telefono e nel nostro database. Non è collegato al tuo nome né al tuo account Google.</td>
+  </tr>
+  <tr>
+    <td>Impronta dell'indirizzo di rete (IP trasformato con una funzione crittografica, non reversibile)</td>
+    <td>Rispettare il limite di 3 foto AI al giorno per persona</td>
+    <td>Nel nostro database, insieme al giorno e al numero di foto create. L'indirizzo IP vero non viene salvato.</td>
+  </tr>
+  <tr>
+    <td>Statistiche d'uso anonime (quale tasto viene toccato, colori e capi più scelti)</td>
+    <td>Capire quali funzioni sono usate e migliorare l'app</td>
+    <td>Nel nostro database, come semplici conteggi giornalieri. Non contengono il codice dell'armadio né i dati del modulo.</td>
+  </tr>
+  <tr>
+    <td>La tua foto personale («Carica la tua foto»)</td>
+    <td>Mostrare l'outfit su di te al posto del manichino</td>
+    <td>Resta solo sul tuo telefono: non viene inviata né salvata.</td>
+  </tr>
+</table>
+<p>La base giuridica è l'esecuzione del servizio che richiedi usando l'app e, per le statistiche anonime e il limite giornaliero, il nostro legittimo interesse a far funzionare il servizio in modo corretto ed equo.</p>
+
+<h2>3. A chi affidiamo i dati</h2>
+<p>Non vendiamo e non cediamo i tuoi dati. Usiamo questi fornitori, che li trattano solo per nostro conto:</p>
+<ul>
+  <li><b>Netlify</b>: ospita il sito e le funzioni sul server.</li>
+  <li><b>Supabase</b>: database dove si trovano l'armadio, il conteggio delle foto AI e le statistiche anonime (server nell'Unione europea).</li>
+  <li><b>OpenAI</b>: analizza le foto dei capi, propone gli abbinamenti e crea le foto con l'AI. OpenAI può trattare i dati fuori dall'Unione europea (Stati Uniti), con le garanzie previste dal GDPR come le clausole contrattuali standard.</li>
+</ul>
+<p>I link ai negozi (Amazon, Zalando, SHEIN e altri) aprono i loro siti: da quel momento vale l'informativa privacy del negozio.</p>
+
+<h2>4. Per quanto tempo</h2>
+<ul>
+  <li>I capi dell'armadio restano finché non li cancelli dall'app o non ci chiedi di eliminarli.</li>
+  <li>L'impronta dell'indirizzo di rete serve solo per il conteggio del giorno.</li>
+  <li>Le statistiche anonime sono conservate come conteggi aggregati.</li>
+</ul>
+
+<h2>5. Sicurezza</h2>
+<p>Tutte le comunicazioni tra l'app e i nostri server sono cifrate (HTTPS). L'armadio è raggiungibile solo con il tuo codice personale.</p>
+
+<h2>6. I tuoi diritti</h2>
+<p>Puoi chiedere in qualsiasi momento di accedere ai tuoi dati, correggerli, cancellarli o limitarne l'uso, e opporti al trattamento. Per eliminare l'armadio puoi cancellare i capi dall'app oppure scrivere a <a href="mailto:laugher0111@gmail.com">laugher0111@gmail.com</a> indicando il tuo link personale o il codice dell'armadio. Risponderemo entro 30 giorni. Hai anche il diritto di presentare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it">www.garanteprivacy.it</a>).</p>
+
+<h2>7. Minori</h2>
+<p>L'app è pensata per persone maggiorenni.</p>
+
+<h2>8. Modifiche</h2>
+<p>Se cambiamo questa informativa aggiorniamo la data in alto. Le modifiche importanti verranno segnalate nell'app.</p>
+
+</main>
+</body>
+</html>
