@@ -12,6 +12,16 @@ const ORDINE = ["capospalla", "abito", "sopra", "sotto", "scarpe", "accessorio"]
 const esc = O.hesc;
 const jpeg = (u) => typeof u === "string" && u.startsWith("data:image/jpeg;base64,") ? u : "";
 const hexOk = (h) => /^#[0-9a-f]{6}$/i.test(h || "") ? h : "#cccccc";
+// Colore libero: il nome è quello che vede l'AI (o che scrive la persona). Per confrontarlo con i colori
+// preferiti del modulo si usa il colore della tavolozza più vicino al suo codice.
+const rgb = (h) => { const n = parseInt(hexOk(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const vicino = (h) => {
+  if (!/^#[0-9a-f]{6}$/i.test(h || "")) return "";
+  const [r, g, b] = rgb(h); let best = "", d0 = Infinity;
+  for (const [n, x] of O.COLORS) { const [r2, g2, b2] = rgb(x); const d = 2 * (r - r2) ** 2 + 4 * (g - g2) ** 2 + 3 * (b - b2) ** 2; if (d < d0) { d0 = d; best = n; } }
+  return best;
+};
+const hexDiNome = (n) => O.HEX[Object.keys(O.HEX).find((k) => k.toLowerCase() === String(n).trim().toLowerCase())] || "";
 
 // Codice dell'armadio: quello del link personale (?u=CODICE) oppure uno anonimo, creato al primo capo
 // e conservato sul telefono. Niente registrazione: chi cancella i dati del browser perde l'accesso all'armadio.
@@ -68,7 +78,9 @@ function riduci(file) {
       URL.revokeObjectURL(url);
       ok({ foto: fai(640, 0.8), miniatura: c.toDataURL("image/jpeg", 0.72) });
     };
-    im.onerror = () => { URL.revokeObjectURL(url); ko(new Error("Non riesco a leggere questa foto.")); };
+    im.onerror = () => { URL.revokeObjectURL(url); ko(new Error(/heic|heif/i.test(file.type + file.name)
+      ? "Questa foto è in formato HEIC e il browser non la legge: scattala con «📷 Fotografa un capo» oppure apri l'app in Safari o Chrome."
+      : "Non riesco a leggere questa foto: prova a scattarla di nuovo o ad aprire l'app nel browser (Chrome o Safari) invece che da WhatsApp.")); };
     im.src = url;
   });
 }
@@ -156,7 +168,9 @@ async function carica() {
 
 // ---------- Aggiunta dei capi ----------
 async function aggiungiFile(e) {
-  const files = [...e.target.files].filter((f) => f.type.startsWith("image/")).slice(0, 20);
+  // alcune fotocamere e i browser interni di WhatsApp/Facebook passano la foto senza tipo: si prova a leggerla lo stesso
+  const files = [...e.target.files].filter((f) => !f.type || f.type.startsWith("image/")).slice(0, 20);
+  if (e.target.files.length && !files.length) stato("Questo file non è una foto.", true);
   e.target.value = "";
   if (!files.length || occupato) return;
   if (files.length === 1) {
@@ -174,7 +188,7 @@ async function aggiungiFile(e) {
       const img = await riduci(files[i]);
       const r = await ai({ azione: "riconosci", image: img.foto });
       if (!r.capo) { saltati++; continue; }
-      await rpc("outfit_capo_aggiungi", { p_codice: await serveCodice(), p_tipo: r.tipo, p_nome: r.nome, p_colore: r.colore, p_colore_hex: r.hex,
+      await rpc("outfit_capo_aggiungi", { p_codice: await serveCodice(), p_tipo: r.tipo, p_nome: r.nome, p_colore: r.colore, p_colore_hex: r.hex || hexDiNome(r.colore) || null,
         p_stagioni: r.stagioni, p_occasioni: r.occasioni, p_foto: img.foto, p_miniatura: img.miniatura });
       fatti++;
     } catch (err) { saltati++; if (/pieno|minuti|Link/.test(err.message)) { stato(err.message, true); break; } }
@@ -187,7 +201,7 @@ async function aggiungiFile(e) {
 // Scheda di un capo: nuovo (img = foto appena scelta) oppure esistente (c)
 function scheda(c, img) {
   const nuovo = !c;
-  const v = c ? { ...c } : { tipo: "sopra", nome: "", colore: "Grigio", colore_hex: O.HEX["Grigio"], stagioni: [], occasioni: [] };
+  const v = c ? { ...c } : { tipo: "sopra", nome: "", colore: "", colore_hex: "#8e9096", stagioni: [], occasioni: [] };
   const d = document.createElement("dialog"); d.className = "arm-d";
   const chipSet = (nome, opts, sel) => `<div class="chips" data-set="${nome}">${opts.map(([k, l]) =>
     `<button type="button" class="chip t" data-v="${k}" aria-pressed="${sel.includes(k)}">${l}</button>`).join("")}</div>`;
@@ -198,7 +212,9 @@ function scheda(c, img) {
     <p class="arm-stato" data-stato hidden></p>
     <div class="row"><label class="f" for="d-tipo">Tipo</label><select id="d-tipo">${TIPI.map(([k, l]) => `<option value="${k}"${v.tipo === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="row"><label class="f" for="d-nome">Nome</label><input type="text" id="d-nome" maxlength="60" value="${esc(v.nome)}" placeholder="Es. Camicia in lino a righe" required></div>
-    <div class="row"><label class="f" for="d-col">Colore</label><select id="d-col">${O.COLORS.map(([n]) => `<option${v.colore === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
+    <div class="row"><label class="f" for="d-col">Colore <span class="unit">(qualsiasi: tocca il cerchio per sceglierlo)</span></label>
+      <div class="arm-col"><input type="color" id="d-hex" value="${hexOk(v.colore_hex)}" aria-label="Colore esatto"><input type="text" id="d-col" maxlength="30" value="${esc(v.colore)}" placeholder="Es. marrone scuro" list="d-col-l"></div>
+      <datalist id="d-col-l">${O.COLORS.map(([n]) => `<option value="${esc(n)}">`).join("")}</datalist></div>
     <div class="row"><span class="f">Stagioni <span class="unit">(nessuna = tutte)</span></span>${chipSet("stagioni", O.SEASONS, v.stagioni)}</div>
     <div class="row"><span class="f">Occasioni <span class="unit">(nessuna = tutte)</span></span>${chipSet("occasioni", O.OCCS, v.occasioni)}</div>
     <div class="acts">
@@ -215,8 +231,11 @@ function scheda(c, img) {
   const leggiSet = (n) => [...d.querySelectorAll(`[data-set="${n}"] [aria-pressed="true"]`)].map((b) => b.dataset.v);
   const imposta = (r) => {
     $("#d-tipo").value = r.tipo; $("#d-nome").value = r.nome; $("#d-col").value = r.colore;
+    const h = /^#[0-9a-f]{6}$/i.test(r.hex || "") ? r.hex : hexDiNome(r.colore); if (h) $("#d-hex").value = h;
     ["stagioni", "occasioni"].forEach((n) => d.querySelectorAll(`[data-set="${n}"] [data-v]`).forEach((b) => b.setAttribute("aria-pressed", r[n].includes(b.dataset.v))));
   };
+  // scrivendo un colore della tavolozza il cerchio prende quel colore
+  $("#d-col").addEventListener("input", () => { const h = hexDiNome($("#d-col").value); if (h) $("#d-hex").value = h; });
   d.showModal();
 
   // Foto grande del capo già salvato
@@ -234,8 +253,9 @@ function scheda(c, img) {
     e.preventDefault();
     const nome = $("#d-nome").value.trim().replace(/\s+/g, " ");
     if (nome.length < 2) { st("Scrivi il nome del capo (almeno 2 lettere).", true); $("#d-nome").focus(); return; }
-    const colore = $("#d-col").value;
-    const dati = { p_codice: codice, p_tipo: $("#d-tipo").value, p_nome: nome, p_colore: colore, p_colore_hex: O.HEX[colore] || null,
+    const hex = hexOk($("#d-hex").value);
+    const colore = $("#d-col").value.trim().replace(/\s+/g, " ").slice(0, 30) || vicino(hex) || "Colore";
+    const dati = { p_codice: codice, p_tipo: $("#d-tipo").value, p_nome: nome, p_colore: colore, p_colore_hex: hex,
       p_stagioni: leggiSet("stagioni"), p_occasioni: leggiSet("occasioni") };
     $("[data-salva]").disabled = true; st("Salvo…");
     try {
@@ -263,7 +283,7 @@ function abbinaLocale() {
   const scegli = (t, k) => {
     let a = capi.filter((c) => c.tipo === t); if (!a.length) return null;
     const b = a.filter(adatto); if (b.length) a = b;
-    const f = a.filter((c) => s.fav.includes(c.colore)); if (f.length && (giro + k) % 2 === 0) a = f;
+    const f = a.filter((c) => s.fav.includes(c.colore) || s.fav.includes(vicino(c.colore_hex))); if (f.length && (giro + k) % 2 === 0) a = f;
     return a[(giro + k) % a.length];
   };
   // I capi scelti dalla persona restano; si completano solo i tipi che mancano
