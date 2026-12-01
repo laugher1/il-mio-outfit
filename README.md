@@ -10,18 +10,19 @@ Sito: https://il-tuo-outfit-73.netlify.app
 - `netlify/edge-functions/outfit-image.js` – la funzione sul server che chiede l'immagine a OpenAI (indirizzo `/api/outfit-image`)
 - `netlify.toml` – dice a Netlify dove sono la pagina e la funzione
 
-## Il mio armadio
+## Il tuo armadio
 
-Chi apre l'app con il link personale (`?u=CODICE`) trova in fondo la sezione «Il mio armadio» (`public/armadio.js`):
+Chiunque apre l'app trova in fondo la sezione «Il tuo armadio» (`public/armadio.js`), senza link né email:
 
-- fotografa un capo (o ne sceglie più di uno dalla galleria); la foto viene ridotta sul telefono (640 px + miniatura 220 px)
+- al primo capo salvato il telefono riceve da solo un codice anonimo (funzione `outfit_nuovo_armadio`, 32 caratteri) e lo conserva; chi ha un link personale (`?u=CODICE`) continua a usare quello. Se si cambia telefono o si cancellano i dati del browser, l'armadio non si ritrova
+- «📷 Fotografa un capo» apre direttamente la fotocamera; «🖼️ Dalla galleria» permette di sceglierne più di uno; la foto viene ridotta sul telefono (640 px + miniatura 220 px)
 - la funzione `netlify/edge-functions/armadio-ai.js` (indirizzo `/api/armadio-ai`) chiede all'AI tipo, nome, colore, stagioni e occasioni; la persona può correggere
 - i capi sono salvati nel database Supabase (tabella `outfit_capi`), raggiungibile solo tramite le funzioni `outfit_armadio`, `outfit_capo_foto`, `outfit_capo_aggiungi`, `outfit_capo_modifica`, `outfit_capo_elimina`, che controllano il codice personale. Massimo 150 capi a persona
 - «Parti dai capi che scelgo io» (o «Abbina a partire da questo» nella scheda di un capo): la persona sceglie uno o più capi, l'AI completa l'outfit con il resto dell'armadio; i capi scelti restano sempre nel risultato
 - «Suggerisci un abbinamento» fa scegliere all'AI un outfit tra i capi dell'armadio, usando stagione, occasione, sesso e colori del modulo; se l'AI non risponde l'app sceglie da sola con regole semplici. Dal risultato si può creare la foto con `/api/outfit-image`
 
 Facoltativa: `OPENAI_VISION_MODEL` (predefinito `gpt-4.1-mini`) per il riconoscimento e l'abbinamento.
-I nuovi link personali hanno 12 caratteri (quelli già dati da 6 restano validi).
+I link personali via email hanno 12 caratteri (quelli già dati da 6 restano validi); i codici automatici 32. Le modifiche al database sono in `supabase/`.
 
 ## Negozi
 
