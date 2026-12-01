@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Firma della release: se esiste keystore.properties (vedi keystore.properties.esempio) si usa quella,
+// altrimenti si firma da Android Studio con "Build > Generate Signed App Bundle".
+def proprietaChiave = new Properties()
+def fileChiave = rootProject.file('keystore.properties')
+if (fileChiave.exists()) fileChiave.withInputStream { proprietaChiave.load(it) }
+
+android {
+    namespace 'app.iltuooutfit'
+    compileSdk 36
+
+    defaultConfig {
+        // Nome del pacchetto su Google Play: dopo il primo caricamento NON si può più cambiare
+        applicationId 'app.iltuooutfit'
+        minSdk 24
+        targetSdk 36
+        // Ad ogni nuovo caricamento su Google Play versionCode deve crescere (2, 3, 4...)
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    if (fileChiave.exists()) {
+        signingConfigs {
+            release {
+                storeFile rootProject.file(proprietaChiave['storeFile'])
+                storePassword proprietaChiave['storePassword']
+                keyAlias proprietaChiave['keyAlias']
+                keyPassword proprietaChiave['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (fileChiave.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.webkit:webkit:1.13.0'
+}

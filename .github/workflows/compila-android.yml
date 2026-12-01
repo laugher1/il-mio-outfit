@@ -1,0 +1,45 @@
+# Compila l'app Android (cartella android/) firmata (file .aab) su GitHub, senza Android Studio.
+# Servono 4 "secrets" nel repository (Settings > Secrets and variables > Actions):
+#   CHIAVE_BASE64   = il file della chiave convertito in base64
+#   CHIAVE_PASSWORD = password del file della chiave
+#   CHIAVE_ALIAS    = alias della chiave
+#   CHIAVE_PASSWORD_ALIAS = password dell'alias (spesso uguale a CHIAVE_PASSWORD)
+# Poi: scheda Actions > "Compila app" > Run workflow. Il file .aab si scarica dalla pagina dell'esecuzione.
+name: Compila app Android
+on:
+  workflow_dispatch:
+
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Chiave di firma
+        run: |
+          echo "${{ secrets.CHIAVE_BASE64 }}" | base64 -d > chiave.keystore
+          cat > keystore.properties <<EOT
+          storeFile=chiave.keystore
+          storePassword=${{ secrets.CHIAVE_PASSWORD }}
+          keyAlias=${{ secrets.CHIAVE_ALIAS }}
+          keyPassword=${{ secrets.CHIAVE_PASSWORD_ALIAS }}
+          EOT
+      - name: Compila
+        # Le macchine di GitHub hanno già Android installato (ANDROID_HOME)
+        run: |
+          echo "Android SDK: $ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          chmod +x gradlew
+          ./gradlew bundleRelease
+      - name: Controlla la firma
+        run: keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "Owner|SHA256:"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: il-tuo-outfit-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema dell'app: chiaro, senza barra del titolo -->
+    <style name="Tema.App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/viola</item>
+        <item name="android:colorAccent">@color/viola</item>
+        <item name="android:windowBackground">@color/sfondo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Schermata iniziale: sfondo viola con l'icona -->
+    <style name="Tema.Avvio" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/viola</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/icona_avvio</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/viola</item>
+        <item name="postSplashScreenTheme">@style/Tema.App</item>
+    </style>
+</resources>

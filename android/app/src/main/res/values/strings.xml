@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Il tuo outfit</string>
+    <string name="senza_rete_titolo">Nessuna connessione</string>
+    <string name="senza_rete_testo">Per suggerirti l\'outfit serve internet. Controlla la connessione e riprova.</string>
+    <string name="riprova">Riprova</string>
+</resources>
