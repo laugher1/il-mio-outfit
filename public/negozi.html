@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Altri negozi e marchi di moda · Il tuo outfit</title>
+<meta name="theme-color" content="#3a1f3d">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141016);--ink:light-dark(#1d1420,#f2eaf0);--soft:light-dark(#6b5a66,#b9a8b4);
+--plum:light-dark(#3a1f3d,#2a1530);--blush:light-dark(#f7e8ea,#221729);--accent:light-dark(#d63a24,#ff6a4f);
+--line:light-dark(#eadde1,#3a2b3f);--card:light-dark(#ffffff,#1b141e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blush);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+header{background:var(--plum);color:#f6ecf3}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.5vw,44px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin:28px 0 12px}
+h2:first-child{margin-top:0}
+header p{margin:10px 0 0;max-width:62ch;color:#e3cfdc}
+header a{color:#fff}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:500;color:#fff;text-decoration:none;margin-bottom:8px}
+.back:hover{text-decoration:underline;text-underline-offset:3px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;list-style:none;margin:0;padding:0}
+.list a{display:flex;flex-direction:column;gap:2px;min-height:76px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+.list a:hover{border-color:var(--accent)}
+.list a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list b{font-weight:600}
+.list span{font-size:14px;color:var(--soft)}
+footer{font-size:13px;color:var(--soft);text-align:center;padding:4px 16px 28px;max-width:70ch;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<a class="back" href="./">← Torna al tuo outfit</a>
+<h1>Altri negozi e marchi di moda</h1>
+<p>Altri negozi online dove cercare i capi del tuo look, oltre ai cinque che trovi sotto ogni capo nell'app.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<h2>Negozi con tanti marchi</h2>
+<ul class="list" id="multi"></ul>
+<h2>Marchi di abbigliamento</h2>
+<ul class="list" id="marchi"></ul>
+<h2>Sport, borse e accessori</h2>
+<ul class="list" id="altro"></ul>
+</div></main>
+<footer>Elenco aggiornato a novembre 2026. I link portano ai siti ufficiali dei negozi.</footer>
+
+<script>
+{
+// Negozi e marchi che hanno un programma di affiliazione attivo in Italia (verificato a novembre 2026).
+// Per ora i link sono semplici, senza codici di affiliazione: quando potrai usarli, scrivi il tuo link
+// di affiliazione al posto dell'indirizzo del negozio.
+const NEGOZI={
+ multi:[
+  ["H&M","Moda donna, uomo e bambino","https://www2.hm.com/it_it/index.html"],
+  ["Privé by Zalando","Outlet di Zalando, marchi scontati","https://www.zalando-prive.it/"],
+  ["YOOX","Moda e design, anche di firma","https://www.yoox.com/it"],
+  ["Answear","Calvin Klein, Lacoste, Superga e altri","https://answear.it/"],
+  ["Esdemarca","Moda e sport di marca","https://www.esdemarca.com/"]],
+ marchi:[
+  ["Selected","Abbigliamento donna e uomo","https://www.selected.com/it-it"],
+  ["Alcott","Moda giovane e casual","https://www.alcott.eu/"],
+  ["Elena Mirò","Moda donna, taglie morbide","https://www.elenamiro.com/"],
+  ["Fiorella Rubino","Moda donna per tutte le fisionomie","https://www.fiorellarubino.com/"],
+  ["Boggi Milano","Eleganza uomo e donna","https://www.boggi.com/"],
+  ["Aspesi","Capispalla e classici italiani","https://www.aspesi.com/"],
+  ["YesStyle","Moda e bellezza asiatica","https://www.yesstyle.com/it/"]],
+ altro:[
+  ["Decathlon","Abbigliamento e scarpe sportive","https://www.decathlon.it/"],
+  ["welovebags","Borse, zaini e valigie","https://www.welovebags.com/it-it"]]};
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+for(const [id,arr] of Object.entries(NEGOZI))
+ document.getElementById(id).innerHTML=arr.map(([n,d,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join("");
+}
+</script>
+</body>
+</html>
