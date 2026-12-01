@@ -12,8 +12,10 @@ Sito: https://il-tuo-outfit-73.netlify.app
 
 ## Il mio armadio
 
-Chi apre l'app con il link personale (`?u=CODICE`) trova in fondo la sezione «Il mio armadio» (`public/armadio.js`):
+Tutti trovano in fondo all'app la sezione «Il mio armadio» (`public/armadio.js`), senza registrazione:
 
+- chi ha il link personale (`?u=CODICE`) usa quel codice; gli altri ricevono un codice anonimo (32 caratteri, funzione `outfit_nuovo_armadio`) quando salvano il primo capo, conservato sul telefono (`localStorage`, chiave `outfit-armadio`). Chi cancella i dati del browser o cambia telefono non ritrova l'armadio
+- «📷 Fotografa un capo» apre direttamente la fotocamera; «+ Dalla galleria» permette di sceglierne più di uno
 - fotografa un capo (o ne sceglie più di uno dalla galleria); la foto viene ridotta sul telefono (640 px + miniatura 220 px)
 - la funzione `netlify/edge-functions/armadio-ai.js` (indirizzo `/api/armadio-ai`) chiede all'AI tipo, nome, colore, stagioni e occasioni; la persona può correggere
 - i capi sono salvati nel database Supabase (tabella `outfit_capi`), raggiungibile solo tramite le funzioni `outfit_armadio`, `outfit_capo_foto`, `outfit_capo_aggiungi`, `outfit_capo_modifica`, `outfit_capo_elimina`, che controllano il codice personale. Massimo 150 capi a persona

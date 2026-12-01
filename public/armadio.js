@@ -1,4 +1,4 @@
-// Il mio armadio: ogni persona, dal suo link personale (?u=CODICE), fotografa i propri capi,
+// Il mio armadio: ogni persona (con il link personale o con un codice anonimo salvato sul telefono) fotografa i propri capi,
 // l'AI li riconosce e li salva; poi l'app suggerisce un abbinamento usando solo quei capi.
 // Le foto stanno nel database Supabase (non su Netlify), ridotte di dimensione sul telefono prima dell'invio.
 (() => {
@@ -13,13 +13,18 @@ const esc = O.hesc;
 const jpeg = (u) => typeof u === "string" && u.startsWith("data:image/jpeg;base64,") ? u : "";
 const hexOk = (h) => /^#[0-9a-f]{6}$/i.test(h || "") ? h : "#cccccc";
 
-// Senza link personale l'armadio non può essere salvato: si spiega come averlo
-if (!O.codice) {
-  box.innerHTML = `<div class="arm-head"><h2 id="arm-t">Il mio armadio</h2></div>
-  <p class="sub">Fotografa i tuoi vestiti: l'app li riconosce, li conserva e ti suggerisce come abbinarli.
-  L'armadio si apre con il tuo <strong>link personale</strong>: se non ce l'hai, chiedilo come per i capi preferiti, con un'email con oggetto «Outfit».</p>`;
-  box.hidden = false;
-  return;
+// Codice dell'armadio: quello del link personale (?u=CODICE) oppure uno anonimo, creato al primo capo
+// e conservato sul telefono. Niente registrazione: chi cancella i dati del browser perde l'accesso all'armadio.
+const CHIAVE = "outfit-armadio";
+const leggi = () => { try { return (JSON.parse(localStorage.getItem(CHIAVE)) || "").replace(/[^a-z0-9]/g, ""); } catch { return ""; } };
+let codice = O.codice || leggi();
+async function serveCodice() {
+  if (codice) return codice;
+  const c = String((await rpc("outfit_nuovo_armadio", {})) || "").replace(/[^a-z0-9]/g, "");
+  if (!c) throw new Error("Non riesco a creare il tuo armadio, riprova.");
+  codice = c;
+  try { localStorage.setItem(CHIAVE, JSON.stringify(c)); } catch {}
+  return codice;
 }
 
 let capi = [], filtro = "", ultimo = null, giro = 0, occupato = false;
@@ -74,7 +79,8 @@ function scheletro() {
   <div class="arm-head"><h2 id="arm-t">Il mio armadio</h2><span class="arm-n" id="arm-n"></span></div>
   <p class="sub">Fotografa un capo alla volta, steso o appeso su uno sfondo semplice e senza persone: l'AI lo riconosce e lo aggiunge. Puoi sceglierne anche più di uno insieme dalla galleria.</p>
   <div class="acts">
-    <label class="b" id="arm-add-l">+ Aggiungi capi<input type="file" id="arm-file" accept="image/*" multiple></label>
+    <label class="b" id="arm-cam-l">📷 Fotografa un capo<input type="file" id="arm-cam" accept="image/*" capture="environment"></label>
+    <label class="b ghost" id="arm-add-l">+ Dalla galleria<input type="file" id="arm-file" accept="image/*" multiple></label>
     <button type="button" class="b ghost" id="arm-abb">Suggerisci un abbinamento</button>
     <button type="button" class="b ghost" id="arm-scegli">Parti dai capi che scelgo io</button>
   </div>
@@ -88,6 +94,7 @@ function scheletro() {
   <div class="arm-grid" id="arm-grid"></div>`;
   box.hidden = false;
   document.getElementById("arm-file").addEventListener("change", aggiungiFile);
+  document.getElementById("arm-cam").addEventListener("change", aggiungiFile);
   document.getElementById("arm-abb").addEventListener("click", () => { selezione(false); fissi = []; giro = 0; ultimo = null; abbina(); });
   document.getElementById("arm-scegli").addEventListener("click", () => selezione(scelta === null));
   document.getElementById("arm-sel-no").addEventListener("click", () => selezione(false));
@@ -141,7 +148,8 @@ function griglia() {
 
 async function carica() {
   scheletro(); stato("Apro il tuo armadio…");
-  try { capi = (await rpc("outfit_armadio", { p_codice: O.codice })) || []; stato(""); }
+  if (!codice) { capi = []; stato(""); griglia(); return; }
+  try { capi = (await rpc("outfit_armadio", { p_codice: codice })) || []; stato(""); }
   catch (e) { stato("Non riesco ad aprire l'armadio: " + e.message, true); capi = []; }
   griglia();
 }
@@ -158,7 +166,7 @@ async function aggiungiFile(e) {
     return;
   }
   // Più foto insieme: ognuna viene riconosciuta e salvata; dopo si può correggere toccandola
-  occupato = true; document.getElementById("arm-add-l").classList.add("off");
+  occupato = true; document.getElementById("arm-add-l").classList.add("off"); document.getElementById("arm-cam-l").classList.add("off");
   let fatti = 0, saltati = 0;
   for (let i = 0; i < files.length; i++) {
     stato(`Riconosco e salvo i capi: ${i + 1} di ${files.length}…`);
@@ -166,13 +174,13 @@ async function aggiungiFile(e) {
       const img = await riduci(files[i]);
       const r = await ai({ azione: "riconosci", image: img.foto });
       if (!r.capo) { saltati++; continue; }
-      await rpc("outfit_capo_aggiungi", { p_codice: O.codice, p_tipo: r.tipo, p_nome: r.nome, p_colore: r.colore, p_colore_hex: r.hex,
+      await rpc("outfit_capo_aggiungi", { p_codice: await serveCodice(), p_tipo: r.tipo, p_nome: r.nome, p_colore: r.colore, p_colore_hex: r.hex,
         p_stagioni: r.stagioni, p_occasioni: r.occasioni, p_foto: img.foto, p_miniatura: img.miniatura });
       fatti++;
     } catch (err) { saltati++; if (/pieno|minuti|Link/.test(err.message)) { stato(err.message, true); break; } }
   }
-  occupato = false; document.getElementById("arm-add-l").classList.remove("off");
-  capi = (await rpc("outfit_armadio", { p_codice: O.codice }).catch(() => capi)) || capi; griglia();
+  occupato = false; document.getElementById("arm-add-l").classList.remove("off"); document.getElementById("arm-cam-l").classList.remove("off");
+  capi = (await rpc("outfit_armadio", { p_codice: codice }).catch(() => capi)) || capi; griglia();
   stato(`${fatti === 1 ? "Aggiunto 1 capo" : `Aggiunti ${fatti} capi`}${saltati ? `; ${saltati} foto non riconosciute o non salvate` : ""}. Tocca un capo per correggerne la scheda.`, !fatti);
 }
 
@@ -212,7 +220,7 @@ function scheda(c, img) {
   d.showModal();
 
   // Foto grande del capo già salvato
-  if (!nuovo) rpc("outfit_capo_foto", { p_codice: O.codice, p_id: c.id }).then((f) => { if (jpeg(f)) $(".arm-anteprima").src = f; }).catch(() => {});
+  if (!nuovo) rpc("outfit_capo_foto", { p_codice: codice, p_id: c.id }).then((f) => { if (jpeg(f)) $(".arm-anteprima").src = f; }).catch(() => {});
   // Riconoscimento automatico del capo nuovo
   if (nuovo) {
     st("L'AI sta riconoscendo il capo…"); $("[data-salva]").disabled = true;
@@ -227,13 +235,13 @@ function scheda(c, img) {
     const nome = $("#d-nome").value.trim().replace(/\s+/g, " ");
     if (nome.length < 2) { st("Scrivi il nome del capo (almeno 2 lettere).", true); $("#d-nome").focus(); return; }
     const colore = $("#d-col").value;
-    const dati = { p_codice: O.codice, p_tipo: $("#d-tipo").value, p_nome: nome, p_colore: colore, p_colore_hex: O.HEX[colore] || null,
+    const dati = { p_codice: codice, p_tipo: $("#d-tipo").value, p_nome: nome, p_colore: colore, p_colore_hex: O.HEX[colore] || null,
       p_stagioni: leggiSet("stagioni"), p_occasioni: leggiSet("occasioni") };
     $("[data-salva]").disabled = true; st("Salvo…");
     try {
-      if (nuovo) await rpc("outfit_capo_aggiungi", { ...dati, p_foto: img.foto, p_miniatura: img.miniatura });
+      if (nuovo) await rpc("outfit_capo_aggiungi", { ...dati, p_codice: await serveCodice(), p_foto: img.foto, p_miniatura: img.miniatura });
       else await rpc("outfit_capo_modifica", { ...dati, p_id: c.id });
-      capi = (await rpc("outfit_armadio", { p_codice: O.codice })) || capi; griglia(); d.close();
+      capi = (await rpc("outfit_armadio", { p_codice: codice })) || capi; griglia(); d.close();
       stato(nuovo ? `«${nome}» aggiunto al tuo armadio.` : "Modifiche salvate.");
     } catch (err) { st(err.message, true); $("[data-salva]").disabled = false; }
   });
@@ -241,7 +249,7 @@ function scheda(c, img) {
   $("[data-elimina]")?.addEventListener("click", async () => {
     if (!confirm(`Eliminare «${c.nome}» dal tuo armadio?`)) return;
     try {
-      await rpc("outfit_capo_elimina", { p_codice: O.codice, p_id: c.id });
+      await rpc("outfit_capo_elimina", { p_codice: codice, p_id: c.id });
       capi = capi.filter((x) => x.id !== c.id); fissi = fissi.filter((x) => x !== c.id); griglia(); d.close(); stato(`«${c.nome}» eliminato.`);
       if (ultimo?.ids.includes(c.id)) document.getElementById("arm-res").innerHTML = "";
     } catch (err) { st(err.message, true); }
