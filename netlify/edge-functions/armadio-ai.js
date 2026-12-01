@@ -9,8 +9,9 @@ const TIPI = ["sopra", "sotto", "abito", "capospalla", "scarpe", "accessorio"];
 const STAGIONI = ["primavera", "estate", "autunno", "inverno"];
 const OCCASIONI = ["casual", "giorno", "lavoro", "serata"];
 const OCC_IT = { casual: "tempo libero", giorno: "giorno (smart casual)", lavoro: "lavoro in ufficio", serata: "serata elegante" };
-// Gli stessi 15 colori dell'app (nomi e codici): l'AI sceglie il più vicino
-const COLORI = { "Nero": "#1c1c1e", "Bianco": "#f7f6f2", "Grigio": "#8e9096", "Blu navy": "#1f2f56", "Azzurro": "#8fb8de", "Verde oliva": "#6b7040", "Verde salvia": "#9fb39a", "Bordeaux": "#6d1f2f", "Rosso": "#c8283a", "Rosa cipria": "#e8b9b5", "Giallo senape": "#d4a326", "Terracotta": "#c0603d", "Beige": "#d9c7a7", "Cammello": "#a97c50", "Lavanda": "#b6a4d6" };
+// Il colore del capo fotografato è libero (qualunque colore, non la tavolozza dell'app):
+// l'AI dà un nome in italiano e il codice esadecimale del colore che vede.
+const hexValido = (h) => /^#[0-9a-f]{6}$/i.test(String(h || "").trim()) ? String(h).trim().toLowerCase() : "";
 
 const testo = (t, max = 60) => String(t ?? "").normalize("NFC").replace(/[^\p{L}\p{N} ,'()\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, max);
 const soloValidi = (a, validi) => [...new Set((Array.isArray(a) ? a : []).filter((x) => validi.includes(x)))];
@@ -41,22 +42,25 @@ async function riconosci(b) {
         `Guarda la foto e descrivi il capo d'abbigliamento principale (se ce ne sono più di uno, quello più in evidenza). ` +
         `Rispondi con questo JSON: {"capo":true|false, "tipo":uno tra ${JSON.stringify(TIPI)}, ` +
         `"nome":"nome breve in italiano con materiale o dettaglio, max 5 parole, es. Camicia in lino a righe", ` +
-        `"colore":il più vicino tra ${JSON.stringify(Object.keys(COLORI))}, ` +
+        `"colore":"nome preciso del colore principale del capo in italiano, 1-3 parole, es. marrone scuro, verde bottiglia, blu elettrico, beige sabbia, fantasia a quadri", ` +
+        `"hex":"codice #rrggbb del colore principale del tessuto come appare, corretto per la luce (ignora sfondo e ombre)", ` +
         `"stagioni":sottoinsieme di ${JSON.stringify(STAGIONI)} in cui si indossa, ` +
         `"occasioni":sottoinsieme di ${JSON.stringify(OCCASIONI)} adatte}. ` +
         `Se nella foto non c'è un capo d'abbigliamento, scarpe o accessorio, metti "capo":false. ` +
+        `Distingui con attenzione marrone, verde scuro, kaki e grigio: con luce calda di casa un marrone può sembrare verde e viceversa; guarda la tonalità reale del tessuto. ` +
         `Gli abiti interi (vestiti, tute intere) sono "abito"; giacche, cappotti e giubbotti sono "capospalla"; borse, cinture, sciarpe, cappelli e gioielli sono "accessorio".` },
       { type: "image_url", image_url: { url: img, detail: "low" } },
     ] },
   ], 200);
   if (out.capo === false) return json({ capo: false });
-  const colore = COLORI[out.colore] ? out.colore : "Grigio";
+  const colore = testo(out.colore, 30) || "Grigio";
+  const hex = hexValido(out.hex);
   return json({
     capo: true,
     tipo: TIPI.includes(out.tipo) ? out.tipo : "sopra",
     nome: testo(out.nome, 60) || "Capo",
     colore,
-    hex: COLORI[colore],
+    hex: hex || null,
     stagioni: soloValidi(out.stagioni, STAGIONI),
     occasioni: soloValidi(out.occasioni, OCCASIONI),
   });
