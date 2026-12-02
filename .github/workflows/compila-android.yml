@@ -4,10 +4,17 @@
 #   CHIAVE_PASSWORD = password del file della chiave
 #   CHIAVE_ALIAS    = alias della chiave
 #   CHIAVE_PASSWORD_ALIAS = password dell'alias (spesso uguale a CHIAVE_PASSWORD)
-# Poi: scheda Actions > "Compila app" > Run workflow. Il file .aab si scarica dalla pagina dell'esecuzione.
+# Poi: scheda Actions > "Compila app" > Run workflow.
+# Risultato: il file .aab (per Google Play) e il file .apk (da installare sul telefono),
+# pubblicati anche nella pagina Releases del repository, alla versione "app":
+#   https://github.com/laugher1/il-mio-outfit/releases/download/app/il-tuo-outfit.apk
+#   https://github.com/laugher1/il-mio-outfit/releases/download/app/il-tuo-outfit.aab
 name: Compila app Android
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   compila:
@@ -36,10 +43,23 @@ jobs:
           echo "Android SDK: $ANDROID_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           chmod +x gradlew
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease assembleRelease
       - name: Controlla la firma
         run: keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "Owner|SHA256:"
+      - name: Prepara i file
+        run: |
+          mkdir -p ../uscita
+          cp app/build/outputs/bundle/release/app-release.aab ../uscita/il-tuo-outfit.aab
+          cp app/build/outputs/apk/release/app-release.apk ../uscita/il-tuo-outfit.apk
+          keytool -printcert -jarfile ../uscita/il-tuo-outfit.apk | grep -E "SHA256:"
       - uses: actions/upload-artifact@v4
         with:
-          name: il-tuo-outfit-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: il-tuo-outfit-app
+          path: uscita/
+      - name: Pubblica nella pagina Releases (link fissi per scaricare)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ..
+          gh release view app >/dev/null 2>&1 || gh release create app --title "Il tuo outfit – app Android" --notes "APK da installare sul telefono e AAB per Google Play. Si aggiornano a ogni compilazione."
+          gh release upload app uscita/il-tuo-outfit.apk uscita/il-tuo-outfit.aab --clobber
