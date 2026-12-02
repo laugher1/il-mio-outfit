@@ -141,7 +141,7 @@ button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)
 <body>
 <header class="band"><div class="wrap">
 <h1>Il tuo outfit, su misura</h1>
-<p>Inserisci età, altezza, peso, capelli, occhi, stagione, i tuoi colori preferiti e i capi che ami: compare subito il look più adatto sul manichino, con i consigli per indossarlo al meglio. Se vuoi, l'AI ne crea anche una foto (fino a 3 al giorno).</p>
+<p>Inserisci età, altezza, peso, capelli, occhi, stagione, i tuoi colori preferiti e i capi che ami: compare subito il look più adatto sul manichino, con i consigli per indossarlo al meglio. Se vuoi, l'AI ne crea anche una foto (fino a 10 al giorno).</p>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -419,8 +419,8 @@ function render(){
  if(typeof queueAI==="function")queueAI();
 }
 let aiOff=!location.protocol.startsWith("http"),aiReq=0,aiBusy=false,userPhoto="";const aiCache={};
-// Foto AI: al massimo 3 al giorno per persona. Il conto vero lo tiene il server; qui se ne conserva una copia per mostrarlo.
-const AI_MAX=3,oggi=()=>new Date().toLocaleDateString("sv",{timeZone:"Europe/Rome"});
+// Foto AI: al massimo 10 al giorno per persona. Il conto vero lo tiene il server; qui se ne conserva una copia per mostrarlo.
+const AI_MAX=10,oggi=()=>new Date().toLocaleDateString("sv",{timeZone:"Europe/Rome"});
 const aiConto={get(){const v=store.get("outfit-ai");return v&&v.g===oggi()&&Number.isInteger(v.r)?v.r:AI_MAX},set(r){store.set("outfit-ai",{g:oggi(),r:Math.max(0,Math.min(AI_MAX,r))});aiStato()}};
 function aiStato(){const r=aiConto.get();$("aiB").hidden=aiOff||!!userPhoto;$("aiN").hidden=aiOff||!!userPhoto;
  $("aiB").disabled=aiBusy||!r;
