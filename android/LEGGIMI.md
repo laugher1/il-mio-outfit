@@ -2,7 +2,7 @@
 
 Il sito https://il-tuo-outfit-73.netlify.app si apre dentro l'app. È costruita come l'app di Offerte vicine (versione WebView), con in più la fotocamera per «Il mio armadio».
 
-- Pacchetto: `app.iltuooutfit` (dopo il primo caricamento su Google Play non si può più cambiare)
+- Pacchetto (applicationId): `com.il_tuo_outfit.app` (dopo il primo caricamento su Google Play non si può più cambiare)
 - Versione: versionCode 1, versionName 1.0.0. Ad ogni nuovo caricamento alza versionCode di 1 in `app/build.gradle`.
 - Icona e colori del sito (viola #3A1F3D).
 
@@ -74,5 +74,5 @@ Come per Offerte vicine: servono almeno **12 tester per 14 giorni** prima di pot
 3. *Crea nuova release*, carica il file .aab (la prima volta accetta **Firma dell'app di Google Play**), note: "Prima versione".
 4. *Esamina release* > *Avvia implementazione*. La prima revisione di Google può richiedere alcuni giorni.
 5. Quando è approvata, invia l'app su https://www.testerscommunity.com/submit-app con il link
-   https://play.google.com/apps/testing/app.iltuooutfit
+   https://play.google.com/apps/testing/com.il_tuo_outfit.app
 6. Dopo 14 giorni con 12 tester attivi: *Dashboard* > *Richiedi accesso alla produzione*.
