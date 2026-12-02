@@ -52,6 +52,8 @@ Dalla cartella del progetto:
 
 `public/conta.js` conta in forma anonima i clic su ogni tasto, i colori scelti e i vestiti usati (quelli di un outfit copiato, trasformato in foto AI o cercato in un negozio, anche dall'armadio). Non registra nulla della persona: ogni 4 secondi manda a Supabase (funzione `outfit_conta`) solo "tipo, valore", che finiscono sommati per giorno nella tabella `outfit_conteggi`. La tabella non è leggibile dal sito: si consulta dal pannello statistiche.
 
+Conta anche le **installazioni** (tipo `installazione`, una volta per telefono alla prima apertura dell'app installata: «App Android (Google Play)» o «Schermata Home») e le **aperture** dell'app installata (tipo `apertura`, al massimo una al giorno per telefono). Sul telefono restano solo le chiavi `outfit-installazione-contata` e `outfit-ultima-apertura`; non viene inviato nessun codice.
+
 ## App Android
 
 La cartella `android/` contiene l'app per Google Play (il sito dentro l'app, con fotocamera per «Il mio armadio»). Istruzioni in `android/LEGGIMI.md`; il file .aab si crea da *Actions* > "Compila app Android".

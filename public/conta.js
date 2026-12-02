@@ -27,6 +27,32 @@ window.OUTFIT_CONTA = conta;
 addEventListener("pagehide", invia);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") invia(); });
 
+// Installazioni: una volta per telefono, alla prima apertura dell'app installata (Google Play o schermata Home).
+// Aperture: al massimo una al giorno per telefono, per sapere quante persone usano davvero l'app installata.
+// Sul telefono resta solo un segno "già contato" e il giorno dell'ultima apertura: nessun codice viene inviato.
+(() => {
+  const leggi = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const salva = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const nellApp = /IlTuoOutfitApp/.test(navigator.userAgent);
+  const schermataHome = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const tipo = nellApp ? "App Android (Google Play)" : schermataHome ? "Schermata Home" : "";
+  const installata = (t) => {
+    if (leggi("outfit-installazione-contata")) return;
+    salva("outfit-installazione-contata", "1");
+    conta("installazione", t);
+  };
+  if (tipo) {
+    installata(tipo);
+    const oggi = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
+    if (leggi("outfit-ultima-apertura") !== oggi) {
+      salva("outfit-ultima-apertura", oggi);
+      conta("apertura", tipo);
+    }
+  }
+  // Aggiunta alla schermata Home dal browser (Chrome lo segnala subito)
+  addEventListener("appinstalled", () => { installata("Schermata Home"); invia(); });
+})();
+
 const pulisci = (n) => String(n || "").replace(/^[DU]:/, "");
 // Nome del capo scritto nella riga dell'outfit (senza "♥ ti piace", colore e negozi)
 const nomeRiga = (li) => { const n = li && li.querySelector(".n"); return n ? pulisci(n.firstChild && n.firstChild.textContent) : ""; };
