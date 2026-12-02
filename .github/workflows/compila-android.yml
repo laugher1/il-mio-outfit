@@ -51,7 +51,8 @@ jobs:
           mkdir -p ../uscita
           cp app/build/outputs/bundle/release/app-release.aab ../uscita/il-tuo-outfit.aab
           cp app/build/outputs/apk/release/app-release.apk ../uscita/il-tuo-outfit.apk
-          keytool -printcert -jarfile ../uscita/il-tuo-outfit.apk | grep -E "SHA256:"
+          # L'APK ha la firma v2/v3: si controlla con apksigner
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs ../uscita/il-tuo-outfit.apk | grep -E "SHA-256"
       - uses: actions/upload-artifact@v4
         with:
           name: il-tuo-outfit-app
