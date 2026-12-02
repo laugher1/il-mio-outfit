@@ -9,8 +9,8 @@ const WHO = { donna: "woman", uomo: "man" };
 const HAIR = { castani: "brown", neri: "black", biondi: "blonde", rossi: "red", grigi: "grey" };
 const EYES = { castani: "brown", neri: "dark brown", nocciola: "hazel", verdi: "green", azzurri: "blue", grigi: "grey" };
 const BUILD = { slim: "slim", mid: "average", soft: "plus-size" };
-// Limite: 3 foto AI al giorno per persona (contate sul server, nel database Supabase, per indirizzo di rete)
-const LIMITE = 3;
+// Limite: 10 foto AI al giorno per persona (contate sul server, nel database Supabase, per indirizzo di rete)
+const LIMITE = 10;
 const SB = "https://gzmzjymumzqufdnsicrx.supabase.co", SBK = "sb_publishable_pHhc4BJIUL9_4RG38sMDMw_Rp6AJ8bP";
 async function impronta(ip) {
   const sale = Netlify.env.get("OUTFIT_SALE") || "il-tuo-outfit";
@@ -52,7 +52,7 @@ export default async (req, context) => {
     ? `Photorealistic flat lay photo of a ${look}, the clothes neatly laid out on a light neutral background, no people: ${list}. Garment names are in Italian, colours in brackets. Soft natural light, no text, no logos.`
     : `Photorealistic full-body fashion catalog photo of a ${age}-year-old ${WHO[b.gen] || "person"} with a ${BUILD[b.build] || "average"} build${HAIR[b.hair] ? `, ${HAIR[b.hair]} hair` : ""}${EYES[b.eyes] ? ` and ${EYES[b.eyes]} eyes` : ""}, standing naturally, wearing exactly this outfit: ${list}. Garment names are in Italian, colours in brackets. ${look}. Whole outfit visible from head to shoes, plain light studio background, soft natural light, tasteful, no text, no logos.`;
 
-  // Prima di spendere: si prenota una delle 3 foto di oggi (se il conteggio non risponde, la foto non si crea)
+  // Prima di spendere: si prenota una delle 10 foto di oggi (se il conteggio non risponde, la foto non si crea)
   const chiave = await impronta(context?.ip || req.headers.get("x-nf-client-connection-ip") || "sconosciuto");
   let restanti;
   try { restanti = await usa(chiave, true); } catch { return json({ error: "Servizio momentaneamente non disponibile, riprova tra poco." }, 503); }

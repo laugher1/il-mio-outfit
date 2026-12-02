@@ -31,7 +31,7 @@ Sotto ogni capo ci sono i pulsanti di ricerca su Amazon, Temu, Zalando, SHEIN e 
 
 ## Limite foto AI
 
-Ogni persona può creare al massimo **3 foto con l'AI al giorno** (dal look del modulo e dall'armadio insieme). La foto non parte più da sola: si crea con il pulsante «✨ Crea la foto con l'AI», che mostra quante ne restano.
+Ogni persona può creare al massimo **10 foto con l'AI al giorno** (dal look del modulo e dall'armadio insieme). La foto non parte più da sola: si crea con il pulsante «✨ Crea la foto con l'AI», che mostra quante ne restano.
 Il conto lo tiene il server: `outfit-image.js` prenota una foto con la funzione Supabase `outfit_ai_usa` (tabella `outfit_ai_uso`, chiave = impronta SHA-256 dell'indirizzo di rete, giorno di Roma) e la restituisce se la creazione non riesce. Riconoscere i capi e abbinarli (`armadio-ai.js`) non conta. Facoltativa: `OUTFIT_SALE` per l'impronta.
 
 In cima alla pagina c'è la guida «Come si usa» (aperta alla prima visita).
