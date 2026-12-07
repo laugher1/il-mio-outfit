@@ -218,13 +218,18 @@ button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)
 <script>
 {
 const $=id=>document.getElementById(id);
-const COLORS=[["Nero","#1c1c1e"],["Bianco","#f7f6f2"],["Grigio","#8e9096"],["Blu navy","#1f2f56"],["Azzurro","#8fb8de"],["Verde oliva","#6b7040"],["Verde salvia","#9fb39a"],["Bordeaux","#6d1f2f"],["Rosso","#c8283a"],["Rosa cipria","#e8b9b5"],["Giallo senape","#d4a326"],["Terracotta","#c0603d"],["Beige","#d9c7a7"],["Cammello","#a97c50"],["Lavanda","#b6a4d6"]];
+// Colori principali: i 3 primari (rosso, giallo, blu), i 3 secondari (verde, arancione, viola) e i neutri di base dei vestiti
+const COLORS=[["Rosso","#c8283a"],["Giallo","#e8c22e"],["Blu","#2a4d9b"],["Verde","#3f8a4f"],["Arancione","#e07b2e"],["Viola","#7b4fa0"],["Nero","#1c1c1e"],["Bianco","#f7f6f2"],["Grigio","#8e9096"],["Beige","#d9c7a7"],["Marrone","#7a5234"]];
+// Nomi della vecchia tavolozza (salvati sul telefono o nei profili via email) -> colore principale più vicino
+const VECCHI={"Blu navy":"Blu","Azzurro":"Blu","Verde oliva":"Verde","Verde salvia":"Verde","Bordeaux":"Rosso","Rosa cipria":"Rosso","Giallo senape":"Giallo","Terracotta":"Arancione","Cammello":"Marrone","Lavanda":"Viola"};
+const nuovoColore=n=>VECCHI[n]||n;
+const soloNuovi=a=>[...new Set((Array.isArray(a)?a:[]).map(nuovoColore))].filter(n=>COLORS.some(([c])=>c===n));
 const HEX=Object.fromEntries(COLORS);
 const SEASONS=[["primavera","Primavera"],["estate","Estate"],["autunno","Autunno"],["inverno","Inverno"]];
 const OCCS=[["casual","Tempo libero"],["giorno","Giorno"],["lavoro","Lavoro"],["serata","Serata"]];
 const GENS=[["donna","Donna"],["uomo","Uomo"],["tutti","Non specificato"]];
-const NEUTRAL={primavera:["Beige","Bianco","Grigio"],estate:["Bianco","Beige","Azzurro"],autunno:["Cammello","Grigio","Blu navy"],inverno:["Grigio","Blu navy","Nero"]};
-const DEFAULT_FAV={primavera:["Verde salvia","Rosa cipria"],estate:["Azzurro","Bianco"],autunno:["Terracotta","Cammello"],inverno:["Bordeaux","Grigio"]};
+const NEUTRAL={primavera:["Beige","Bianco","Grigio"],estate:["Bianco","Beige","Grigio"],autunno:["Marrone","Grigio","Beige"],inverno:["Grigio","Nero","Marrone"]};
+const DEFAULT_FAV={primavera:["Verde","Giallo"],estate:["Blu","Bianco"],autunno:["Arancione","Marrone"],inverno:["Rosso","Grigio"]};
 const W={
 primavera:{
 casual:{top:["T-shirt in cotone","Camicia in denim leggero","Maglia a righe marinière","D:Blusa a piccoli fiori"],bottom:["Jeans dritti","Chino alla caviglia","D:Gonna midi plissé","U:Pantaloni cargo leggeri"],outer:["Giubbotto di jeans","Trench corto","Bomber leggero"],shoes:["Sneakers in pelle","Mocassini","D:Ballerine"],extra:["Foulard leggero","Zaino in tela","Occhiali da sole"]},
@@ -253,7 +258,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const m=new Date().getMonth();
 const curSeason=m<2||m===11?"inverno":m<5?"primavera":m<8?"estate":"autunno";
 const saved=store.get("outfit-v1")||{};
-let st=Object.assign({age:35,h:168,w:62,season:curSeason,occ:"casual",gen:"donna",fav:["Bordeaux","Verde salvia"],hair:"castani",eyes:"castani",likes:[],seed:0},saved);
+let st=Object.assign({age:35,h:168,w:62,season:curSeason,occ:"casual",gen:"donna",fav:["Rosso","Verde"],hair:"castani",eyes:"castani",likes:[],seed:0},saved);
+st.fav=soloNuovi(st.fav).slice(0,5);
 if(!Array.isArray(st.likes))st.likes=[];
 if(!Array.isArray(st.marchi))st.marchi=[];st.marchi=st.marchi.filter(m=>typeof m==="string"&&m&&!/^(temu|priv[eé] by zalando)$/i.test(m)).slice(0,5);
 
@@ -295,7 +301,7 @@ function plan(){
  // (vale sempre quando la persona ha scelto almeno un colore: nessun colore fuori dalla sua scelta)
  const own=st.fav.length?st.fav:null,rest=own?own.filter(n=>!fav.includes(n)):[];
  const neutral=own?(rest[0]||fav[fav.length-1]):NEUTRAL[st.season].find(n=>!fav.includes(n))||"Grigio";
- const darkN=own?(rest[1]||rest[0]||fav[0]):["Blu navy","Nero","Grigio","Cammello"].find(n=>!fav.includes(n)&&n!==neutral)||"Nero";
+ const darkN=own?(rest[1]||rest[0]||fav[0]):["Blu","Nero","Grigio","Marrone"].find(n=>!fav.includes(n)&&n!==neutral)||"Nero";
  const lim=st.gen==="uomo"?[168,188]:st.gen==="donna"?[158,178]:[162,183];
  const petite=h<lim[0],tall=h>lim[1];
  const mono=build==="soft"||petite;
@@ -305,7 +311,7 @@ function plan(){
  else{c.bottom=[neutral,HEX[neutral]];c.outer=fav[1]?[fav[1],HEX[fav[1]]]:[darkN,HEX[darkN]];
   // Scarpe: con i colori scelti si usa il più scuro tra quelli, altrimenti un neutro di stagione
   const lum=n=>{const v=parseInt(HEX[n].slice(1),16);return (v>>16)*.3+(v>>8&255)*.59+(v&255)*.11};
-  const sc=own?own.slice().sort((a,b)=>lum(a)-lum(b))[0]:(st.season==="estate"||st.season==="primavera")&&st.occ==="casual"?"Bianco":st.season==="inverno"?"Nero":"Cammello";c.shoes=[sc,HEX[sc]]}
+  const sc=own?own.slice().sort((a,b)=>lum(a)-lum(b))[0]:(st.season==="estate"||st.season==="primavera")&&st.occ==="casual"?"Bianco":st.season==="inverno"?"Nero":"Marrone";c.shoes=[sc,HEX[sc]]}
  const acc=fav[2]||fav[1]||fav[0];c.extra=[acc,HEX[acc]];
  return {age,h,w,build,mono,petite,tall,top,dress,bottom,outer,shoes,extra,c,fav,neutral};
 }
@@ -456,7 +462,7 @@ function personal(pr){if(!pr||!Array.isArray(pr.capi))return;
  const extra=(Array.isArray(pr.extra)?pr.extra:[]).filter(x=>x&&x.nome&&["top","bottom","outer","shoes","extra"].includes(x.tipo));
  extra.forEach(x=>{const ss=Array.isArray(x.stagioni)&&x.stagioni.length?x.stagioni:Object.keys(W);
   ss.forEach(se=>W[se]&&Object.values(W[se]).forEach(o=>{if(!o[x.tipo].includes(x.nome))o[x.tipo].push(x.nome)}))});
- const cols=(Array.isArray(pr.colori)?pr.colori:[]).filter(n=>HEX[n]).slice(0,5);
+ const cols=soloNuovi(pr.colori).slice(0,5);
  if(cols.length){SHOW_COLORS=COLORS.filter(([n])=>cols.includes(n));st.fav=cols;$("l-c").textContent="I tuoi colori preferiti";chips()}
  const mine=ALL_LIKES.filter(([n])=>pr.capi.includes(n)).concat(extra.map(x=>[x.nome,new RegExp("^"+esc(x.nome)+"$","i")]));
  if(!mine.length){if(cols.length)render();return}
