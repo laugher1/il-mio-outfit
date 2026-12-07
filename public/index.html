@@ -56,6 +56,10 @@ input[type=number]:focus-visible,select:focus-visible{outline:2px solid var(--ac
 .fig{position:relative;aspect-ratio:200/420;max-height:520px;background:radial-gradient(circle at 50% 35%,var(--blush),transparent 70%);border-radius:14px}
 .fig svg,.fig img{position:absolute;inset:0;width:100%;height:100%}
 .fig img{object-fit:cover;border-radius:14px}
+.fig{perspective:900px}
+.fig .gira{position:absolute;top:10px;right:10px;z-index:2;background:rgba(255,255,255,.93);color:inherit;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.fig .gira:disabled{opacity:.6;cursor:wait}
+.fig .vista{position:absolute;top:12px;left:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 10px;font-size:.8rem}
 .fig .dots{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .fig .dots span{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .photo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
@@ -189,9 +193,10 @@ button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)
 
 <section class="card result" aria-live="polite">
 <div class="look">
-<div><div class="fig" id="fig"><svg id="svg" viewBox="0 0 200 420" role="img" aria-label="Manichino con l'outfit suggerito"></svg><img id="ph" alt="La tua foto" hidden><div class="dots" id="dots" hidden></div></div>
+<div><div class="fig" id="fig"><svg id="svg" viewBox="0 0 200 420" role="img" aria-label="Manichino con l'outfit suggerito"></svg><img id="ph" alt="La tua foto" hidden><button type="button" class="gira" id="giraB" hidden aria-label="Gira la figura per vederla di fianco e di spalle">↻ Gira</button><span class="vista" id="vistaL" hidden></span><div class="dots" id="dots" hidden></div></div>
 <div class="photo"><button type="button" class="ai" id="aiB" hidden>✨ Crea la foto con l'AI</button><label>Carica la tua foto<input type="file" id="file" accept="image/*"></label><button type="button" id="rm" hidden>Rimuovi la mia foto</button></div>
 <p class="ai-n" id="aiN" hidden></p>
+<p class="ai-n" id="giraN" hidden></p>
 <p class="credit" id="credit" hidden></p></div>
 <div>
 <h2 id="title"></h2>
@@ -428,7 +433,10 @@ let aiOff=!location.protocol.startsWith("http"),aiReq=0,aiBusy=false,userPhoto="
 // Foto AI: al massimo 10 al giorno per persona. Il conto vero lo tiene il server; qui se ne conserva una copia per mostrarlo.
 const AI_MAX=10,oggi=()=>new Date().toLocaleDateString("sv",{timeZone:"Europe/Rome"});
 const aiConto={get(){const v=store.get("outfit-ai");return v&&v.g===oggi()&&Number.isInteger(v.r)?v.r:AI_MAX},set(r){store.set("outfit-ai",{g:oggi(),r:Math.max(0,Math.min(AI_MAX,r))});aiStato()}};
-function aiStato(){const r=aiConto.get();$("aiB").hidden=aiOff||!!userPhoto;$("aiN").hidden=aiOff||!!userPhoto;
+// Stato del pulsante "Gira" (vedi sotto, dopo genAI)
+let giraK="",giraBusy=false;const aiGiri={},VISTE=[["fronte","Davanti"],["destra","Fianco"],["spalle","Spalle"],["sinistra","Altro fianco"]],GIRI_MAX=2;
+const giriConto={get(){const v=store.get("outfit-giri");return v&&v.g===oggi()&&Number.isInteger(v.r)?v.r:GIRI_MAX},set(r){store.set("outfit-giri",{g:oggi(),r:Math.max(0,Math.min(GIRI_MAX,r))})}};
+function aiStato(){if(typeof giraStato==="function")giraStato();const r=aiConto.get();$("aiB").hidden=aiOff||!!userPhoto;$("aiN").hidden=aiOff||!!userPhoto;
  $("aiB").disabled=aiBusy||!r;
  $("aiN").textContent=r?`Puoi creare ancora ${r===1?"1 foto":r+" foto"} con l'AI oggi (massimo ${AI_MAX} al giorno, anche dall'armadio).`:`Hai usato le ${AI_MAX} foto con l'AI di oggi: domani ne avrai altre ${AI_MAX}.`}
 // Chiede una foto al server e aggiorna il conto; usata anche dall'armadio (armadio.js)
@@ -436,7 +444,7 @@ async function chiediFoto(body){const r=await fetch("api/outfit-image",{method:"
  if(r.status===404){aiOff=true;aiStato();throw new Error("Foto con l'AI non attiva su questo sito.")}
  const d=await r.json().catch(()=>({}));if(Number.isInteger(d.restanti))aiConto.set(d.restanti);
  if(!r.ok||!d.image)throw new Error(d.error||"Foto non disponibile, riprova.");return d.image}
-function showPhoto(url,credit){$("credit").hidden=!credit;$("credit").innerHTML=credit||"";const on=!!url;$("ph").hidden=!on;$("dots").hidden=!on;$("svg").style.display=on?"none":"";$("rm").hidden=!userPhoto;if(on)$("ph").src=url;else $("ph").removeAttribute("src");aiStato()}
+function showPhoto(url,credit){giraK=url&&!userPhoto&&last&&aiCache[JSON.stringify(aiPayload())]===url?JSON.stringify(aiPayload()):"";if(giraK&&aiGiri[giraK])aiGiri[giraK].i=0;$("credit").hidden=!credit;$("credit").innerHTML=credit||"";const on=!!url;$("ph").hidden=!on;$("dots").hidden=!on;$("svg").style.display=on?"none":"";$("rm").hidden=!userPhoto;if(on)$("ph").src=url;else $("ph").removeAttribute("src");aiStato()}
 $("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.82);userPhoto=u;aiReq++;showPhoto(u);try{localStorage.setItem("outfit-photo",u)}catch(err){}};im.src=r.result};r.readAsDataURL(f);e.target.value=""});
 $("rm").addEventListener("click",()=>{userPhoto="";showPhoto("");queueAI();try{localStorage.removeItem("outfit-photo")}catch(err){}});
@@ -450,6 +458,31 @@ async function genAI(){if(aiOff||userPhoto||aiBusy||!aiConto.get())return;const 
  try{const img=await chiediFoto(body);aiCache[k]=img;aiBusy=false;if(id===aiReq&&!userPhoto)showPhoto(img,"Immagine creata con l'intelligenza artificiale");else aiStato()
  }catch(err){aiBusy=false;if(id===aiReq){showPhoto("");$("credit").hidden=false;$("credit").textContent="Non sono riuscito a creare la foto: "+(err.message||"errore di rete")+" Resta il manichino."}else aiStato()}}
 $("aiB").addEventListener("click",genAI);
+// "Gira": dalla foto AI frontale si creano, una alla volta e solo se servono, le viste di fianco e di spalle.
+// 2 giri al giorno per persona, separati dalle 10 foto (il conto vero lo tiene il server).
+function giraStato(){const on=!!giraK&&!aiOff&&last&&last.age>=18,g=on&&aiGiri[giraK],r=giriConto.get();
+ $("giraB").hidden=!on;$("giraN").hidden=!on;$("vistaL").hidden=!on||!g||!g.i;$("giraB").disabled=giraBusy;
+ if(!on)return;if(g&&g.i)$("vistaL").textContent=VISTE[g.i][1];
+ $("giraN").textContent=giraBusy?"Sto girando la figura… (circa 20 secondi)":g&&g.v.filter(Boolean).length>1?"Tocca ↻ Gira o scorri col dito sulla foto per girare la figura.":
+  r?`↻ Gira: vedi la figura di fianco e di spalle. Ancora ${r===1?"1 giro":r+" giri"} oggi (massimo ${GIRI_MAX} al giorno, oltre alle ${AI_MAX} foto).`:`Hai fatto i ${GIRI_MAX} giri di oggi: domani ne avrai altri ${GIRI_MAX}. Puoi ancora girare le foto già girate.`}
+function ruota(src,dir){const im=$("ph");const fine=()=>{im.src=src};
+ if(!im.animate||matchMedia("(prefers-reduced-motion: reduce)").matches){fine();return}
+ im.animate([{transform:"rotateY(0)"},{transform:`rotateY(${dir*-90}deg)`}],{duration:220,easing:"ease-in"}).onfinish=()=>{fine();
+  im.animate([{transform:`rotateY(${dir*90}deg)`},{transform:"rotateY(0)"}],{duration:260,easing:"ease-out"})}}
+async function gira(dir){if(!giraK||giraBusy)return;const k=giraK;
+ const g=aiGiri[k]||(aiGiri[k]={id:Math.random().toString(36).slice(2,12)+Date.now().toString(36),v:[aiCache[k],null,null,null],i:0});
+ const n=(g.i+dir+4)%4;
+ if(g.v[n]){g.i=n;ruota(g.v[n],dir);giraStato();return}
+ if(!giriConto.get()&&g.v.filter(Boolean).length===1){giraStato();return}
+ giraBusy=true;giraStato();
+ try{const r=await fetch("api/outfit-vista",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(JSON.parse(k),{image:g.v[0],vista:VISTE[n][0],giro:g.id}))});
+  const d=await r.json().catch(()=>({}));if(Number.isInteger(d.giri))giriConto.set(d.giri);
+  if(!r.ok||!d.image)throw new Error(d.error||"Vista non disponibile, riprova.");
+  g.v[n]=d.image;giraBusy=false;if(giraK===k){g.i=n;ruota(d.image,dir)}giraStato()
+ }catch(err){giraBusy=false;giraStato();if(giraK===k)$("giraN").textContent="Non sono riuscito a girare la figura: "+(err.message||"errore di rete")}}
+$("giraB").addEventListener("click",()=>gira(1));
+{let x0=null;$("fig").addEventListener("touchstart",e=>{x0=giraK?e.touches[0].clientX:null},{passive:true});
+ $("fig").addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)gira(dx<0?1:-1)},{passive:true})}
 $("next").addEventListener("click",()=>{st.seed++;render()});
 $("copy").addEventListener("click",async()=>{const t=$("title").textContent+"\n"+last.rows.map(([k,n,c])=>`${k}: ${n} (${c[0].toLowerCase()})`).join("\n");
  try{await navigator.clipboard.writeText(t);$("copy").textContent="Copiato!"}catch(e){$("copy").textContent="Copia non riuscita"}setTimeout(()=>$("copy").textContent="Copia l'outfit",1800)});
