@@ -255,7 +255,7 @@ const curSeason=m<2||m===11?"inverno":m<5?"primavera":m<8?"estate":"autunno";
 const saved=store.get("outfit-v1")||{};
 let st=Object.assign({age:35,h:168,w:62,season:curSeason,occ:"casual",gen:"donna",fav:["Bordeaux","Verde salvia"],hair:"castani",eyes:"castani",likes:[],seed:0},saved);
 if(!Array.isArray(st.likes))st.likes=[];
-if(!Array.isArray(st.marchi))st.marchi=[];st.marchi=st.marchi.filter(m=>typeof m==="string"&&m).slice(0,5);
+if(!Array.isArray(st.marchi))st.marchi=[];st.marchi=st.marchi.filter(m=>typeof m==="string"&&m&&!/^(temu|priv[eé] by zalando)$/i.test(m)).slice(0,5);
 
 function seg(id,opts,key){$(id).innerHTML=opts.map(([v,l])=>`<label><input type="radio" name="${key}" value="${v}"${st[key]===v?" checked":""}>${l}</label>`).join("");
  $(id).addEventListener("change",e=>{st[key]=e.target.value;render()})}
@@ -356,18 +356,18 @@ function tips(p){
  return [["Vestibilità",fit],["Proporzioni",ht],["Colori",col],["Età e stile",ag],["Stagione",se]];
 }
 
-// Pulsanti di ricerca nei 5 negozi più visitati in Italia tra quelli che hanno un programma di affiliazione
-// (Amazon, Temu, Zalando, SHEIN, ASOS). Per ora sono semplici ricerche, senza codici di affiliazione:
+// Pulsanti di ricerca in 5 negozi molto visitati in Italia che mostrano i capi senza login
+// (Amazon, H&M, Zalando, SHEIN, ASOS). Tolti Temu e Privé by Zalando perché chiedono di accedere. Per ora sono semplici ricerche, senza codici di affiliazione:
 // quando potrai usarli, scrivi il tuo codice nel campo "aff" del negozio (es. Amazon: "tag=tuocodice-21").
 const SHOPS=[
  {nome:"Amazon", url:q=>`https://www.amazon.it/s?k=${q}`, aff:""},
- {nome:"Temu",   url:q=>`https://www.temu.com/it/search_result.html?search_key=${q}`, aff:""},
+ {nome:"H&M",    url:q=>`https://www2.hm.com/it_it/search-results.html?q=${q}`, aff:""},
  {nome:"Zalando",url:q=>`https://www.zalando.it/catalogo/?q=${q}`, aff:""},
  {nome:"SHEIN",  url:q=>`https://it.shein.com/pdsearch/${q}/`, aff:""},
  {nome:"ASOS",   url:q=>`https://www.asos.com/it/search/?q=${q}`, aff:""}];
 // Marchi tra cui la persona sceglie i suoi 5 preferiti: i 5 negozi qui sopra più quelli della pagina negozi.html.
 // Per i marchi senza ricerca propria si cerca il capo su Google dentro il sito del marchio.
-const BRANDS=SHOPS.concat([["H&M","hm.com"],["Zara","zara.com"],["OVS","ovs.it"],["Privé by Zalando","zalando-prive.it"],["YOOX","yoox.com"],["Answear","answear.it"],["Esdemarca","esdemarca.com"],["Selected","selected.com"],["Alcott","alcott.eu"],["Elena Mirò","elenamiro.com"],["Fiorella Rubino","fiorellarubino.com"],["Boggi Milano","boggi.com"],["Aspesi","aspesi.com"],["YesStyle","yesstyle.com"],["Decathlon","decathlon.it"],["welovebags","welovebags.com"]].map(([nome,dom])=>({nome,dom,aff:""})));
+const BRANDS=SHOPS.concat([["Zara","zara.com"],["OVS","ovs.it"],["YOOX","yoox.com"],["Answear","answear.it"],["Esdemarca","esdemarca.com"],["Selected","selected.com"],["Alcott","alcott.eu"],["Elena Mirò","elenamiro.com"],["Fiorella Rubino","fiorellarubino.com"],["Boggi Milano","boggi.com"],["Aspesi","aspesi.com"],["YesStyle","yesstyle.com"],["Decathlon","decathlon.it"],["welovebags","welovebags.com"]].map(([nome,dom])=>({nome,dom,aff:""})));
 const hesc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function brandUrl(nome,e){const b=BRANDS.find(x=>x.nome===nome);
  if(!b)return `https://www.google.com/search?q=${e}+${encodeURIComponent(nome)}`;

@@ -27,7 +27,7 @@ I nuovi link personali hanno 12 caratteri (quelli già dati da 6 restano validi)
 
 ## Negozi
 
-Sotto ogni capo ci sono i pulsanti di ricerca su Amazon, Temu, Zalando, SHEIN e ASOS (elenco `SHOPS` in `index.html`). Gli altri marchi sono in `negozi.html` (elenco `NEGOZI`). Nel modulo c'è la zona "I tuoi marchi preferiti": ogni persona sceglie fino a 5 marchi (dai suggerimenti dell'elenco `BRANDS` o scrivendone uno qualsiasi), può toglierli con × e cambiarli quando vuole; restano salvati sul suo telefono e compaiono per primi sotto ogni capo. Per ora i link non hanno codici di affiliazione: il campo `aff` di ogni negozio è vuoto.
+Sotto ogni capo ci sono i pulsanti di ricerca su Amazon, H&M, Zalando, SHEIN e ASOS (Temu e Privé by Zalando tolti perché chiedono il login) (elenco `SHOPS` in `index.html`). Gli altri marchi sono in `negozi.html` (elenco `NEGOZI`). Nel modulo c'è la zona "I tuoi marchi preferiti": ogni persona sceglie fino a 5 marchi (dai suggerimenti dell'elenco `BRANDS` o scrivendone uno qualsiasi), può toglierli con × e cambiarli quando vuole; restano salvati sul suo telefono e compaiono per primi sotto ogni capo. Per ora i link non hanno codici di affiliazione: il campo `aff` di ogni negozio è vuoto.
 
 ## Limite foto AI
 
