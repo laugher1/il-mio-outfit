@@ -149,6 +149,7 @@ main.band{padding-top:16px}
 .quick{display:flex;flex-wrap:wrap;gap:10px 24px;padding:14px 18px;margin-bottom:14px}
 .quick .qrow{flex:1 1 300px}.quick .f{font-size:13px;color:var(--soft);margin-bottom:6px;display:block}
 .quick .seg label{padding:6px 10px;min-height:38px;font-size:14px}
+.quick .qarm{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}.quick .qarm .b{flex:1 1 140px;min-height:40px;font-size:14px;padding:8px 12px}
 .top-acts{margin:0 0 14px}button.b.big{font-size:17px;padding:12px 22px;min-height:50px}
 .photo button.ai{font-size:16px;font-weight:600;padding:12px 18px;min-height:50px}
 details.buy{margin-top:4px}details.buy summary{display:inline-flex;align-items:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);min-height:32px;list-style:none}
@@ -197,6 +198,8 @@ dialog.benv .acts{justify-content:flex-end}
 <div class="seg" role="radiogroup" aria-labelledby="l-s" id="season"></div></div>
 <div class="qrow"><span class="f" id="l-o">Occasione</span>
 <div class="seg" role="radiogroup" aria-labelledby="l-o" id="occ"></div></div>
+<div class="qarm"><button type="button" class="b ghost" id="q-arm">👕 Il tuo armadio</button>
+<button type="button" class="b" id="q-arm-abb">✨ Crea outfit con il tuo armadio</button></div>
 </div>
 
 <section class="card result" aria-live="polite">
@@ -591,6 +594,8 @@ function vaiA(t){document.querySelectorAll(".tab").forEach(x=>x.hidden=x.id!=="t
  document.querySelectorAll(".tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  window.scrollTo({top:0})}
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)vaiA(b.dataset.tab)});
+$("q-arm").addEventListener("click",()=>vaiA("armadio"));
+$("q-arm-abb").addEventListener("click",()=>{vaiA("armadio");const b=$("arm-abb");if(b){b.click();setTimeout(()=>{const r=$("arm-res")||$("arm-stato");r&&r.scrollIntoView({behavior:"smooth",block:"center"})},150)}});
 // Prima apertura: 3 domande veloci (sesso ed età, colori, capi), si possono saltare
 function sincronizza(){document.querySelectorAll('input[name="gen"]').forEach(i=>i.checked=i.value===st.gen);$("age").value=st.age;chips();likes();render()}
 const PASSI=[
