@@ -58,6 +58,7 @@ input[type=number]:focus-visible,select:focus-visible{outline:2px solid var(--ac
 .fig img{object-fit:cover;border-radius:14px}
 .fig{perspective:900px}
 .fig .gira{position:absolute;top:10px;right:10px;z-index:2;background:rgba(255,255,255,.93);color:inherit;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.fig .gira{top:4px;right:4px;padding:5px 10px;font-size:13px}
 .fig .gira:disabled{opacity:.6;cursor:wait}
 .fig .vista{position:absolute;top:12px;left:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 10px;font-size:.8rem}
 .fig .dots{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -549,6 +550,10 @@ $("aiB").addEventListener("click",genAI);
 // "Gira": dalla foto AI frontale si creano, una alla volta e solo se servono, le viste di fianco e di spalle.
 // 2 giri al giorno per persona, separati dalle 10 foto (il conto vero lo tiene il server).
 function giraStato(){const on=!!giraK&&!aiOff&&last&&last.age>=18,g=on&&aiGiri[giraK],r=giriConto.get();
+ // Sul manichino il pulsante si vede comunque: prima crea la foto con l'AI, poi la gira
+ const pre=!giraK&&!aiOff&&!userPhoto&&!aiBusy&&last&&last.age>=18&&aiConto.get()>0&&r>0;
+ if(pre){$("giraB").hidden=false;$("giraB").disabled=false;$("vistaL").hidden=true;$("giraN").hidden=false;
+  $("giraN").textContent="↻ Gira: crea la foto con l'AI e ti mostra la figura di fianco e di spalle.";return}
  $("giraB").hidden=!on;$("giraN").hidden=!on;$("vistaL").hidden=!on||!g||!g.i;$("giraB").disabled=giraBusy;
  if(!on)return;if(g&&g.i)$("vistaL").textContent=VISTE[g.i][1];
  $("giraN").textContent=giraBusy?"Sto girando la figura… (circa 20 secondi)":g&&g.v.filter(Boolean).length>1?"Tocca ↻ Gira o scorri col dito sulla foto per girare la figura.":
@@ -568,7 +573,7 @@ async function gira(dir){if(!giraK||giraBusy)return;const k=giraK;
   if(!r.ok||!d.image)throw new Error(d.error||"Vista non disponibile, riprova.");
   g.v[n]=d.image;giraBusy=false;if(giraK===k){g.i=n;ruota(d.image,dir)}giraStato()
  }catch(err){giraBusy=false;giraStato();if(giraK===k)$("giraN").textContent="Non sono riuscito a girare la figura: "+(err.message||"errore di rete")}}
-$("giraB").addEventListener("click",()=>gira(1));
+$("giraB").addEventListener("click",async()=>{if(!giraK){await genAI();if(!giraK)return}gira(1)});
 {let x0=null;$("fig").addEventListener("touchstart",e=>{x0=giraK?e.touches[0].clientX:null},{passive:true});
  $("fig").addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)gira(dx<0?1:-1)},{passive:true})}
 $("next").addEventListener("click",()=>{st.seed++;render()});
