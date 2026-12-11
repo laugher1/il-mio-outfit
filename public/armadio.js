@@ -89,7 +89,7 @@ function riduci(file) {
 function scheletro() {
   box.innerHTML = `
   <div class="arm-head"><h2 id="arm-t">Il mio armadio</h2><span class="arm-n" id="arm-n"></span></div>
-  <p class="sub">Fotografa un capo alla volta, steso o appeso su uno sfondo semplice e senza persone: l'AI lo riconosce e lo aggiunge (puoi correggere la scheda toccando il capo). Dalla galleria puoi sceglierne più di uno insieme. Poi tocca «Suggerisci un abbinamento», oppure «Parti dai capi che scelgo io» per costruire il look intorno ai capi che preferisci. Riconoscere i capi e abbinarli non conta nelle ${O.AI_MAX} foto AI al giorno: contano solo le foto create con «✨ Crea la foto con l'AI».</p>
+  <p class="sub">Fotografa un capo alla volta (steso o appeso, senza persone): l'AI lo riconosce. Poi tocca «Suggerisci un abbinamento».</p>
   <div class="acts">
     <label class="b" id="arm-cam-l">📷 Fotografa un capo<input type="file" id="arm-cam" accept="image/*" capture="environment"></label>
     <label class="b ghost" id="arm-add-l">+ Dalla galleria<input type="file" id="arm-file" accept="image/*" multiple></label>
@@ -326,7 +326,7 @@ async function abbina() {
   res.innerHTML = `<div class="arm-res">
     <h3>Dal tuo armadio: ${esc(on.toLowerCase())}, ${esc(sn.toLowerCase())}</h3>
     ${fissi.length ? `<p class="hint">Partendo da: ${esc(fissi.map((id) => capi.find((c) => c.id === id)?.nome).filter(Boolean).join(", "))} · <button type="button" class="link-b" data-cambia>cambia</button></p>` : ""}
-    <p class="hint">Stagione, occasione e colori sono quelli scelti nel modulo in alto: cambiali lì per un altro tipo di look.</p>
+    <p class="hint">Stagione e occasione sono quelle della scheda Outfit, i colori quelli del Profilo.</p>
     <div class="arm-scelti">${scelti.map((c) => `<figure${fissi.includes(c.id) ? ` class="fisso" title="Scelto da te"` : ""}><img src="${jpeg(c.miniatura)}" alt=""><figcaption><b>${esc(NOME_TIPO[c.tipo])}</b>${esc(c.nome)}<small style="display:flex;align-items:center;gap:5px;color:var(--soft)"><i style="background:${hexOk(c.colore_hex)}"></i>${esc(c.colore)}</small></figcaption></figure>`).join("")}</div>
     ${r.perche ? `<p>${esc(r.perche)}</p>` : ""}
     ${r.manca ? `<p class="hint">💡 ${esc(r.manca)}</p>` : ""}

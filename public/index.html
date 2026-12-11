@@ -140,30 +140,119 @@ button.link-b{font:inherit;background:none;border:0;padding:0;color:var(--ink);t
 .photo button.ai{border-color:var(--plum);background:var(--plum);color:#fff}.photo button.ai:disabled{opacity:.55;cursor:not-allowed}
 .ai-n{font-size:13px;color:var(--soft);text-align:center;margin:6px 0 0}
 button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+
+/* Nuova impostazione semplificata: schede in basso, risultato subito, profilo essenziale */
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header.top{padding-top:22px;padding-bottom:20px}header.top h1{font-size:clamp(28px,4.5vw,40px)}header.top p{margin-top:4px}
+main.band{padding-top:16px}
+.tab{max-width:980px;margin:0 auto}
+.quick{display:flex;flex-wrap:wrap;gap:10px 24px;padding:14px 18px;margin-bottom:14px}
+.quick .qrow{flex:1 1 300px}.quick .f{font-size:13px;color:var(--soft);margin-bottom:6px;display:block}
+.quick .seg label{padding:6px 10px;min-height:38px;font-size:14px}
+.top-acts{margin:0 0 14px}button.b.big{font-size:17px;padding:12px 22px;min-height:50px}
+.photo button.ai{font-size:16px;font-weight:600;padding:12px 18px;min-height:50px}
+details.buy{margin-top:4px}details.buy summary{display:inline-flex;align-items:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);min-height:32px;list-style:none}
+details.buy summary::-webkit-details-marker{display:none}details.buy summary::after{content:" ▾";margin-left:3px}details.buy[open] summary::after{content:" ▴"}
+.consigli{margin-top:14px}.consigli summary,.altri-d summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.consigli .tips{margin-top:12px}.consigli .tips .card{background:var(--blush)}
+.altri-d{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.ph2{font-size:clamp(26px,3vw,32px)}
+.nums.one{grid-template-columns:minmax(0,160px)}
+.guida{margin:14px 0 0}.guida ul{margin:10px 0 0;padding-left:20px}.guida li{margin-bottom:8px}
+.armadio{margin-top:0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.tabbar button{font:inherit;font-size:13px;font-weight:500;background:none;border:0;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;min-height:60px;cursor:pointer}
+.tabbar button span{font-size:22px;line-height:1}
+.tabbar button[aria-current=page]{color:var(--plum);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+@media (prefers-color-scheme:dark){.tabbar button[aria-current=page]{color:var(--ink)}}
+dialog.benv{border:0;border-radius:20px;padding:0;width:min(480px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog.benv::backdrop{background:rgba(20,10,22,.6)}
+dialog.benv form{padding:24px}
+dialog.benv h2{font-size:28px;margin:4px 0 14px}
+dialog.benv .passo{margin:0;font-size:13px;color:var(--soft);font-weight:500}
+dialog.benv input[type=number]{width:140px;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+dialog.benv .acts{justify-content:flex-end}
+.salta{display:block;margin:14px auto 0;color:var(--soft);font-size:14px;min-height:36px}
+
+.quick{gap:8px 20px;padding:10px 14px}
+.quick .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.quick .seg::-webkit-scrollbar{display:none}
+.quick .seg label{flex:0 0 auto}
+.quick .f{margin-bottom:4px}
+@media(max-width:600px){.fig{max-height:300px;width:min(100%,180px)}.result{padding:16px}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<h1>Il tuo outfit, su misura</h1>
-<p>Inserisci età, altezza, peso, capelli, occhi, stagione, i tuoi colori preferiti e i capi che ami: compare subito il look più adatto sul manichino, con i consigli per indossarlo al meglio. Se vuoi, l'AI ne crea anche una foto (fino a 10 al giorno).</p>
+<header class="band top"><div class="wrap">
+<h1>Il tuo outfit</h1>
+<p>Il look giusto per te, in un tocco.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
-<details class="card guida" id="guida">
-<summary>Come si usa</summary>
-<ol>
-<li><b>Compila il modulo</b>: età, altezza, peso, capelli, occhi, stagione, occasione e sesso. Il look cambia subito sul manichino e in fondo trovi i consigli su vestibilità, proporzioni e colori.</li>
-<li><b>Scegli i tuoi colori</b> (fino a 5; ogni proposta ne usa 3) e tocca i <b>capi che ti piacciono</b>: entrano nel look quando sono adatti a stagione e occasione.</li>
-<li>Tocca <b>«Altra proposta»</b> per vedere altre combinazioni. Sotto ogni capo ci sono i pulsanti per cercarlo nei negozi; i tuoi <b>marchi preferiti</b> (fino a 5) compaiono per primi.</li>
-<li>Tocca <b>«✨ Crea la foto con l'AI»</b> per vedere il look indossato da una persona simile a te (circa 20 secondi). <b>Puoi creare al massimo 10 foto al giorno</b>, contando anche quelle del tuo armadio: crea la foto quando il look ti convince. Con «Carica la tua foto» puoi invece mettere una tua foto al posto del manichino: resta solo sul tuo telefono.</li>
-<li>In fondo c'è <b>Il mio armadio</b>: fotografa i tuoi capi uno alla volta (steso o appeso, senza persone) e l'AI li riconosce. Poi «Suggerisci un abbinamento» compone un look con i tuoi capi, oppure «Parti dai capi che scelgo io» completa l'outfit intorno ai capi che tocchi.</li>
-</ol>
-<p class="hint">Non serve registrarsi: preferenze e armadio sono legati a questo telefono e a questo browser. Se cancelli i dati del browser o cambi telefono, l'armadio non si ritrova.</p>
+
+<!-- SCHEDA OUTFIT: il risultato subito, con stagione e occasione a portata di dito -->
+<section class="tab" id="tab-outfit" aria-label="Outfit">
+<div class="quick card">
+<div class="qrow"><span class="f" id="l-s">Stagione</span>
+<div class="seg" role="radiogroup" aria-labelledby="l-s" id="season"></div></div>
+<div class="qrow"><span class="f" id="l-o">Occasione</span>
+<div class="seg" role="radiogroup" aria-labelledby="l-o" id="occ"></div></div>
+</div>
+
+<section class="card result" aria-live="polite">
+<div class="look">
+<div><div class="fig" id="fig"><svg id="svg" viewBox="0 0 200 420" role="img" aria-label="Manichino con l'outfit suggerito"></svg><img id="ph" alt="La tua foto" hidden><button type="button" class="gira" id="giraB" hidden aria-label="Gira la figura per vederla di fianco e di spalle">↻ Gira</button><span class="vista" id="vistaL" hidden></span><div class="dots" id="dots" hidden></div></div>
+<div class="photo"><button type="button" class="ai" id="aiB" hidden>✨ Crea la foto con l'AI</button><label>Usa una tua foto<input type="file" id="file" accept="image/*"></label><button type="button" id="rm" hidden>Rimuovi la mia foto</button></div>
+<p class="ai-n" id="aiN" hidden></p>
+<p class="ai-n" id="giraN" hidden></p>
+<p class="credit" id="credit" hidden></p></div>
+<div>
+<h2 id="title"></h2>
+<p class="sub" id="sub"></p>
+<div class="acts top-acts">
+<button type="button" class="b big" id="next">↻ Altra proposta</button>
+</div>
+<ul class="pieces" id="pieces"></ul>
+<div class="palette" id="pal" aria-hidden="true"></div>
+<div class="acts">
+<button type="button" class="b ghost" id="copy">Copia l'outfit</button>
+<a class="b ghost" id="real" target="_blank" rel="noopener">Foto di look simili</a>
+</div>
+<p class="more"><a href="negozi.html" id="altri">Altri negozi e marchi →</a></p>
+</div>
+</div>
+</section>
+
+<details class="card consigli">
+<summary>Consigli per questo look</summary>
+<div class="tips" id="tips"></div>
 </details>
-<div class="grid">
+</section>
+
+<!-- SCHEDA ARMADIO -->
+<section class="tab" id="tab-armadio" aria-label="Il mio armadio" hidden>
+<section class="card armadio" id="armadio" aria-labelledby="arm-t" hidden></section>
+</section>
+
+<!-- SCHEDA PROFILO: l'essenziale in vista, il resto facoltativo -->
+<section class="tab" id="tab-profilo" aria-label="Profilo" hidden>
 <form class="card" id="f" novalidate>
-<div class="row nums">
-<div><label class="f" for="age">Età <span class="unit">anni</span></label><input type="number" id="age" min="5" max="100" value="35" inputmode="numeric"></div>
+<h2 class="ph2">Il tuo profilo</h2>
+<p class="hint" style="margin:4px 0 16px">Ogni modifica aggiorna subito il tuo outfit.</p>
+<div class="row"><span class="f" id="l-g">Sesso</span>
+<div class="seg" role="radiogroup" aria-labelledby="l-g" id="gen"></div></div>
+<div class="row nums one"><div><label class="f" for="age">Età <span class="unit">anni</span></label><input type="number" id="age" min="5" max="100" value="35" inputmode="numeric"></div></div>
+<p class="warn" id="warn" hidden></p>
+<div class="row"><span class="f" id="l-c">Colori preferiti</span>
+<div class="chips" id="chips" aria-labelledby="l-c"></div>
+<p class="hint" id="chint">Scegline fino a 5.</p></div>
+<div class="row"><span class="f" id="l-t">Capi che ti piacciono</span>
+<div class="chips" id="likes" aria-labelledby="l-t"></div>
+<p class="hint" id="lhint"></p></div>
+<details class="altri-d">
+<summary>Altri dettagli (facoltativi)</summary>
+<p class="hint" style="margin:4px 0 12px">Servono a rendere più precisi tagli e foto con l'AI.</p>
+<div class="row nums two">
 <div><label class="f" for="h">Altezza <span class="unit">cm</span></label><input type="number" id="h" min="100" max="220" value="168" inputmode="numeric"></div>
 <div><label class="f" for="w">Peso <span class="unit">kg</span></label><input type="number" id="w" min="25" max="250" value="62" inputmode="numeric"></div>
 </div>
@@ -171,53 +260,46 @@ button.b.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)
 <div><label class="f" for="hair">Capelli</label><select id="hair"></select></div>
 <div><label class="f" for="eyes">Occhi</label><select id="eyes"></select></div>
 </div>
-<p class="warn" id="warn" hidden></p>
-<div class="row"><span class="f" id="l-s">Stagione</span>
-<div class="seg" role="radiogroup" aria-labelledby="l-s" id="season"></div></div>
-<div class="row"><span class="f" id="l-o">Occasione</span>
-<div class="seg" role="radiogroup" aria-labelledby="l-o" id="occ"></div></div>
-<div class="row"><span class="f" id="l-g">Sesso</span>
-<div class="seg" role="radiogroup" aria-labelledby="l-g" id="gen"></div></div>
-<div class="row" style="margin-bottom:0"><span class="f" id="l-c">Colori preferiti</span>
-<div class="chips" id="chips" aria-labelledby="l-c"></div>
-<p class="hint" id="chint">Scegline fino a 5. Ogni look ne usa 3: tocca «Altra proposta» per vedere le altre combinazioni.</p></div>
-<div class="row" style="margin:18px 0 0"><span class="f" id="l-t">Capi che ti piacciono</span>
-<div class="chips" id="likes" aria-labelledby="l-t"></div>
-<p class="hint" id="lhint"></p></div>
-<div class="row" style="margin:18px 0 0"><span class="f" id="l-m">I tuoi marchi preferiti</span>
+<div class="row" style="margin-bottom:0"><span class="f" id="l-m">I tuoi marchi preferiti</span>
 <div class="chips" id="marchi" aria-labelledby="l-m"></div>
 <div class="addm"><input type="text" id="nuovoM" list="elencoM" maxlength="30" placeholder="Scrivi un marchio (es. Zalando)" aria-label="Scrivi un marchio da aggiungere" enterkeyhint="done" autocomplete="off"><button type="button" class="chip t" id="addM">Aggiungi</button></div>
 <datalist id="elencoM"></datalist>
 <p class="hint" id="mhint"></p></div>
+</details>
 </form>
-
-<section class="card result" aria-live="polite">
-<div class="look">
-<div><div class="fig" id="fig"><svg id="svg" viewBox="0 0 200 420" role="img" aria-label="Manichino con l'outfit suggerito"></svg><img id="ph" alt="La tua foto" hidden><button type="button" class="gira" id="giraB" hidden aria-label="Gira la figura per vederla di fianco e di spalle">↻ Gira</button><span class="vista" id="vistaL" hidden></span><div class="dots" id="dots" hidden></div></div>
-<div class="photo"><button type="button" class="ai" id="aiB" hidden>✨ Crea la foto con l'AI</button><label>Carica la tua foto<input type="file" id="file" accept="image/*"></label><button type="button" id="rm" hidden>Rimuovi la mia foto</button></div>
-<p class="ai-n" id="aiN" hidden></p>
-<p class="ai-n" id="giraN" hidden></p>
-<p class="credit" id="credit" hidden></p></div>
-<div>
-<h2 id="title"></h2>
-<p class="sub" id="sub"></p>
-<ul class="pieces" id="pieces"></ul>
-<div class="palette" id="pal" aria-hidden="true"></div>
-<p class="more"><a href="negozi.html" id="altri">Altri negozi e marchi di moda →</a></p>
-<div class="acts">
-<button type="button" class="b" id="next">Altra proposta</button>
-<button type="button" class="b ghost" id="copy">Copia l'outfit</button>
-<a class="b ghost" id="real" target="_blank" rel="noopener">Vedi foto di outfit simili</a>
-</div>
-</div>
-</div>
+<details class="card guida" id="guida">
+<summary>Come si usa</summary>
+<ul>
+<li><b>Outfit</b>: il look per te. Cambia stagione o occasione, tocca «Altra proposta» per un'alternativa e «Compra» sotto un capo per cercarlo nei negozi.</li>
+<li><b>✨ Crea la foto</b>: l'AI mostra il look indossato (fino a 10 foto al giorno).</li>
+<li><b>Armadio</b>: fotografa i tuoi vestiti e l'AI ti propone come abbinarli.</li>
+</ul>
+<p class="hint">Non serve registrarsi: profilo e armadio restano su questo telefono.</p>
+</details>
 </section>
-</div>
 
-<section class="card armadio" id="armadio" aria-labelledby="arm-t" hidden></section>
-
-<div class="tips" id="tips"></div>
 </div></main>
+
+<nav class="tabbar" aria-label="Sezioni">
+<button type="button" data-tab="outfit" aria-current="page"><span aria-hidden="true">👗</span>Outfit</button>
+<button type="button" data-tab="armadio"><span aria-hidden="true">📷</span>Armadio</button>
+<button type="button" data-tab="profilo"><span aria-hidden="true">👤</span>Profilo</button>
+</nav>
+
+<!-- Prima apertura: 3 domande veloci, si possono saltare -->
+<dialog class="benv" id="benv" aria-labelledby="benv-t">
+<form method="dialog" id="benv-f">
+<p class="passo" id="benv-p"></p>
+<h2 id="benv-t"></h2>
+<div id="benv-c"></div>
+<div class="acts">
+<button type="button" class="b ghost" id="benv-ind">Indietro</button>
+<button type="button" class="b" id="benv-av">Avanti</button>
+</div>
+<button type="button" class="link-b salta" id="benv-salta">Salta, guardo subito</button>
+</form>
+</dialog>
+
 <footer>I suggerimenti sono indicativi: lo stile migliore è quello in cui ti senti bene.</footer>
 
 <script>
@@ -417,7 +499,7 @@ function render(){
  $("sub").textContent=p.mono?"Look tono su tono, pensato per slanciare.":"Un colore protagonista, una base neutra, un tocco d'accento.";
  const rows=[["Sopra",p.top,p.c.top],p.dress?null:["Sotto",p.bottom,p.c.bottom],p.outer?["Capospalla",p.outer,p.c.outer]:null,["Scarpe",p.shoes,p.c.shoes],["Accessorio",p.extra,p.c.extra]].filter(Boolean);
  p.rows=rows;
- $("pieces").innerHTML=rows.map(([k,n,c])=>`<li><span class="sw" style="background:${c[1]}"></span><span class="k">${k}</span><span class="n">${n}${liked(n)?'<span class="fav">♥ ti piace</span>':""}<span class="c">${c[0]}</span><span class="shop">${shopLinks(n,c[0])}</span></span></li>`).join("");
+ $("pieces").innerHTML=rows.map(([k,n,c])=>`<li><span class="sw" style="background:${c[1]}"></span><span class="k">${k}</span><span class="n">${n}${liked(n)?'<span class="fav">♥ ti piace</span>':""}<span class="c">${c[0]}</span><details class="buy"><summary>Compra</summary><span class="shop">${shopLinks(n,c[0])}</span></details></span></li>`).join("");
  const used=rows.filter(r=>liked(r[1])).length;
  $("lhint").textContent=!st.likes.length?"Tocca i capi che ami: li metto nel look quando sono adatti alla stagione e all'occasione.":
   used?`In questo look ${used===1?"c'è 1 capo che ti piace":`ci sono ${used} capi che ti piacciono`}.`:"Per questa stagione e occasione non ho capi tra quelli scelti: prova a cambiare occasione o stagione.";
@@ -504,13 +586,40 @@ if(codice){personal(store.get("outfit-pers"));
  fetch(SB+"/rest/v1/rpc/outfit_preferiti",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_codice:codice})})
   .then(r=>r.ok?r.json():null).then(pr=>{if(pr){store.set("outfit-pers",pr);personal(pr)}}).catch(()=>{})}
 chips();likes();marchi();render();
-if(!store.get("outfit-guida-vista")){$("guida").open=true;store.set("outfit-guida-vista",1)}
+// Schede in basso: Outfit, Armadio, Profilo
+function vaiA(t){document.querySelectorAll(".tab").forEach(x=>x.hidden=x.id!=="tab-"+t);
+ document.querySelectorAll(".tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ window.scrollTo({top:0})}
+document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)vaiA(b.dataset.tab)});
+// Prima apertura: 3 domande veloci (sesso ed età, colori, capi), si possono saltare
+function sincronizza(){document.querySelectorAll('input[name="gen"]').forEach(i=>i.checked=i.value===st.gen);$("age").value=st.age;chips();likes();render()}
+const PASSI=[
+ {t:"Per chi è il look?",h:()=>`<div class="seg benv-seg">${GENS.map(([v,l])=>`<label><input type="radio" name="b-gen" value="${v}"${st.gen===v?" checked":""}>${l}</label>`).join("")}</div>
+  <label class="f" for="b-age" style="margin-top:16px">Età <span class="unit">anni</span></label><input type="number" id="b-age" min="5" max="100" value="${st.age}" inputmode="numeric">`,
+  salva:d=>{const g=d.querySelector('input[name="b-gen"]:checked');if(g)st.gen=g.value;const a=parseFloat(d.querySelector("#b-age").value);if(a>=5&&a<=100)st.age=a}},
+ {t:"I tuoi colori preferiti",h:()=>`<p class="hint" style="margin:0 0 12px">Toccane fino a 5.</p><div class="chips" id="b-col">${COLORS.map(([n,h])=>`<button type="button" class="chip" data-c="${n}" aria-pressed="${st.fav.includes(n)}"><i style="background:${h}"></i>${n}</button>`).join("")}</div>`,
+  salva:d=>{st.fav=[...d.querySelectorAll('#b-col [aria-pressed="true"]')].map(b=>b.dataset.c).slice(0,5)}},
+ {t:"Cosa ti piace indossare?",h:()=>`<p class="hint" style="margin:0 0 12px">Tocca quello che ami, anche niente.</p><div class="chips" id="b-lik">${LIKES.map(([n])=>`<button type="button" class="chip t" data-l="${n}" aria-pressed="${st.likes.includes(n)}">${n}</button>`).join("")}</div>`,
+  salva:d=>{st.likes=[...d.querySelectorAll('#b-lik [aria-pressed="true"]')].map(b=>b.dataset.l);st.seed=0}}];
+let passo=0;
+function mostraPasso(){const P=PASSI[passo];$("benv-p").textContent=`Domanda ${passo+1} di ${PASSI.length}`;$("benv-t").textContent=P.t;$("benv-c").innerHTML=P.h();
+ $("benv-ind").hidden=!passo;$("benv-av").textContent=passo===PASSI.length-1?"Vedi il mio outfit":"Avanti"}
+$("benv-c").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";
+ if(on&&b.dataset.c&&$("benv-c").querySelectorAll('[aria-pressed="true"]').length>=5)return;b.setAttribute("aria-pressed",String(on))});
+function chiudiBenv(){store.set("outfit-benvenuto",1);$("benv").close();sincronizza();vaiA("outfit")}
+$("benv-av").addEventListener("click",()=>{PASSI[passo].salva($("benv-c"));if(passo<PASSI.length-1){passo++;mostraPasso()}else chiudiBenv()});
+$("benv-ind").addEventListener("click",()=>{PASSI[passo].salva($("benv-c"));passo=Math.max(0,passo-1);mostraPasso()});
+$("benv-salta").addEventListener("click",chiudiBenv);
+$("benv").addEventListener("cancel",()=>store.set("outfit-benvenuto",1));
+// Solo a chi apre l'app per la prima volta (chi ha già un profilo salvato o un link personale non la vede)
+if(!store.get("outfit-benvenuto")&&!Object.keys(saved).length&&!codice&&$("benv").showModal){st.fav=[];mostraPasso();$("benv").showModal()}
+else store.set("outfit-benvenuto",1);
 // Quello che serve all'armadio personale (armadio.js)
 window.OUTFIT={get st(){return st},get last(){return last},COLORS,HEX,SEASONS,OCCS,codice,SB,SBK,hesc,shopLinks,chiediFoto,aiRestanti:()=>aiOff?0:aiConto.get(),AI_MAX};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 }
 </script>
-<script src="armadio.js?v=4"></script>
+<script src="armadio.js?v=5"></script>
 <script src="conta.js?v=2"></script>
 </body>
 </html>
