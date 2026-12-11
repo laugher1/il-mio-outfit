@@ -149,6 +149,7 @@ main.band{padding-top:16px}
 .quick{display:flex;flex-wrap:wrap;gap:10px 24px;padding:14px 18px;margin-bottom:14px}
 .quick .qrow{flex:1 1 300px}.quick .f{font-size:13px;color:var(--soft);margin-bottom:6px;display:block}
 .quick .seg label{padding:6px 10px;min-height:38px;font-size:14px}
+.indietro{background:none;border:0;color:var(--accent,#3b2140);font:inherit;font-size:15px;font-weight:600;padding:10px 4px;margin:0 0 6px;min-height:44px;cursor:pointer}
 .quick .qarm{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}.quick .qarm .b{flex:1 1 140px;min-height:40px;font-size:14px;padding:8px 12px}
 .top-acts{margin:0 0 14px}button.b.big{font-size:17px;padding:12px 22px;min-height:50px}
 .photo button.ai{font-size:16px;font-weight:600;padding:12px 18px;min-height:50px}
@@ -234,11 +235,13 @@ dialog.benv .acts{justify-content:flex-end}
 
 <!-- SCHEDA ARMADIO -->
 <section class="tab" id="tab-armadio" aria-label="Il mio armadio" hidden>
+<button type="button" class="indietro" data-indietro>← Torna all'outfit</button>
 <section class="card armadio" id="armadio" aria-labelledby="arm-t" hidden></section>
 </section>
 
 <!-- SCHEDA PROFILO: l'essenziale in vista, il resto facoltativo -->
 <section class="tab" id="tab-profilo" aria-label="Profilo" hidden>
+<button type="button" class="indietro" data-indietro>← Torna all'outfit</button>
 <form class="card" id="f" novalidate>
 <h2 class="ph2">Il tuo profilo</h2>
 <p class="hint" style="margin:4px 0 16px">Ogni modifica aggiorna subito il tuo outfit.</p>
@@ -590,10 +593,13 @@ if(codice){personal(store.get("outfit-pers"));
   .then(r=>r.ok?r.json():null).then(pr=>{if(pr){store.set("outfit-pers",pr);personal(pr)}}).catch(()=>{})}
 chips();likes();marchi();render();
 // Schede in basso: Outfit, Armadio, Profilo
-function vaiA(t){document.querySelectorAll(".tab").forEach(x=>x.hidden=x.id!=="tab-"+t);
+function vaiA(t,daStoria){if(!daStoria){const c=history.state&&history.state.tab;if(t==="outfit"){if(c){history.back();return}}else if(c)history.replaceState({tab:t},"");else history.pushState({tab:t},"")}
+ document.querySelectorAll(".tab").forEach(x=>x.hidden=x.id!=="tab-"+t);
  document.querySelectorAll(".tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  window.scrollTo({top:0})}
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)vaiA(b.dataset.tab)});
+addEventListener("popstate",e=>vaiA((e.state&&e.state.tab)||"outfit",true));
+document.querySelectorAll("[data-indietro]").forEach(b=>b.addEventListener("click",()=>vaiA("outfit")));
 $("q-arm").addEventListener("click",()=>vaiA("armadio"));
 $("q-arm-abb").addEventListener("click",()=>{vaiA("armadio");const b=$("arm-abb");if(b){b.click();setTimeout(()=>{const r=$("arm-res")||$("arm-stato");r&&r.scrollIntoView({behavior:"smooth",block:"center"})},150)}});
 // Prima apertura: 3 domande veloci (sesso ed età, colori, capi), si possono saltare
